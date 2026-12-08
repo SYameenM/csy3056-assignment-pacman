@@ -1,3 +1,17 @@
-This scaffold is only a technical starting point. The placeholder component and test are not sufficient for a strong submission. You must adapt the scaffold to your own chosen software system, implement a meaningful Python component, write relevant tests, and explain how your CI/CD and Docker evidence supports reliable delivery.
+# CSY3056 Assignment 1 - Pac-Man-style game (DevOps Pipeline)
+By Syed YAMEEN Mahdi - 24811956
 
-You may modify or reorganise the structure where appropriate, provided your final submission still meets the assessment requirements and clearly demonstrates the required Python implementation, automated testing, CI/CD pipeline, Dockerfile, and supporting evidence.
+A Pac-Man-style arcade game in Python, built to demonstrate a CI/CD workflow: GitHub Feature Branches + Pull Requests, Pytest, Jenkins and Docker.
+
+## Structure
+- pacman/logic/     = Game logic, pure Python, no pygame (this is the tested component)
+- pacman/ui/        = Pygame layer (passes input)
+- tests/            = Pytest tests
+- docs/evidence/    = Screenshots and notes for the report
+
+## Run tests
+Run the following to test:
+    python -m venv venv
+    venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    python -m pytest
