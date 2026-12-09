@@ -1,8 +1,8 @@
 DIRECTIONS = { # Mapping Direction Names To Change x And y Values
     'up':       (0, -1),
     'down':     (0, 1),
-    'left':     (1, 0),
-    'right':    (-1, 0),
+    'left':     (-1, 0),
+    'right':    (1, 0),
 }
 
 class Player:
@@ -21,4 +21,6 @@ class Player:
         new_x = self.x + dx
         new_y = self.y + dy
 
-        if new_x not in self.maze.is_wall(dx, dy) and new_y not in self.maze.is_wall(dx, dy): dx, dy = DIRECTIONS[new_x, new_y]
+        if not self.maze.is_wall(new_x, new_y):
+            self.x = new_x
+            self.y = new_y
