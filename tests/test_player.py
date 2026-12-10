@@ -25,6 +25,21 @@ def test_move_direction_into_open_tile(direction, expected):
     player.move(direction)
     assert (player.x, player.y) == expected
 
+def test_player_moves_multiple_spaces():
+    maze = Maze(VALID_LAYOUT)
+    player = Player(1, 1, maze)
+    player.move('down')
+    player.move('down')
+    player.move('down')
+    player.move('right')
+    player.move('right')
+    player.move('right')
+    player.move('right')
+    assert (player.x, player.y) == (5, 4)
+
+
+# Boundary Test
+
 @pytest.mark.parametrize('start, direction, expected', [
     ((1, 1), 'up', (1, 1)),
     ((1, 4), 'down', (1, 4)),
@@ -33,18 +48,9 @@ def test_move_direction_into_open_tile(direction, expected):
 ])
 def test_move_into_wall_stays_put(start, direction, expected):
     maze = Maze(VALID_LAYOUT)
-    player = Player(start, maze)
+    player = Player(start[0], start[1], maze)
     player.move(direction)
     assert (player.x, player.y) == expected
-
-# Boundary Test
-
-def test_move_into_wall_stays_put():
-    maze = Maze(VALID_LAYOUT)
-    player = Player(1, 1, maze)
-    player.move('up')
-    assert (player.x, player.y) == (1, 1)
-
 
 # Invalid Test
 
