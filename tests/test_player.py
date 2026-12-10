@@ -59,3 +59,13 @@ def test_unknown_direction_raises():
     player = Player(1, 1, maze)
     with pytest.raises(ValueError):
         player.move('forward')
+
+def test_starting_in_wall_raises():
+    maze = Maze(VALID_LAYOUT)
+    with pytest.raises(ValueError):
+        player = Player(0, 0, maze)
+
+def test_starting_out_of_bounds_raises():
+    maze = Maze(VALID_LAYOUT)
+    with pytest.raises(ValueError):
+        player = Player(10, 10, maze)
