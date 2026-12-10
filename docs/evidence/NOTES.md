@@ -1,16 +1,18 @@
 # Evidence Notes
 This markdown file will be used to write any additional notes from evidence supplied
 
+---
+
 ## 11-pytest-tile-is-wall-test-fail
 **Test Function `test_tile_is_wall` Failed:**
 - Test expected `(3, 3)` to be a wall but it is a path
 - Bug was in the test, not the code
-        
+
 **Lesson:**
 - Failing test does not always = code is wrong
 - Check the expected value against the requirements / layout
 
-
+---
 
 ## 12-pytest-is-wall-uses-row-then-column-fail
 **Test Function `test_is_wall_uses_row_then_column` Failed:**
@@ -28,6 +30,8 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 
 **Evidence**
 - 13-pytest-maze-tests-pass.png
+
+---
 
 ## 17-pytest-player-tests-fail
 **Test Function `test_move_right_into_open_tile` & `test_move_into_wall_stays_put` Failed:**
@@ -52,6 +56,8 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - 17-pytest-player-tests-fail-2.png
 - Another fail occured on `test_move_right_into_open_tile` (explained in next section)
 
+---
+
 ## 18-pytest-player-tests-fail-2
 **Test Function `test_move_right_into_open_tile` Failed:**:
 - Error showed that the player did not move at all, staying at `(3, 1)` instead of going `right` to `(4, 1)`
@@ -65,3 +71,23 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 
 **Evidence**:
 - 19-pytest-player-tests-pass-1.png
+
+---
+
+## 20-pytest-player-tests-fail-3
+**Test Function `test_move_into_wall_stays_put` Failed:**:
+- There were 2 versions of this test, and the newer version was overridden by the original version, which hid the test
+- Initialising a `Player` object required 3 arguments, only 2 was provided
+
+**Cause:**
+- `player = Player(start, maze)`
+- 3 arguments are expected, starting x position and starting y position
+- `start` contained the tuple that held the 2 values, but it was identified as 1 arguement instead of 2
+
+**Fix:**
+- Called the specified index value in start to fill out all arguements
+- `player = Player(start[0], start[1], maze)`
+
+**Lesson Learnt:**
+- Checking if the test function already exists, as the old version overridded the new test function
+- Making sure to satisfy all arguments needed for object methods
