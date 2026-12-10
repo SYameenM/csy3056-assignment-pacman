@@ -48,17 +48,17 @@ def test_player_moving_into_wall_then_into_open_space():
 
 # Boundary Test
 
-@pytest.mark.parametrize('start, direction, expected', [
-    ((1, 1), 'up', (1, 1)),
-    ((1, 4), 'down', (1, 4)),
-    ((1, 1),'left', (1, 1)),
-    ((1, 1),'right', (1, 1)),
+@pytest.mark.parametrize('start, direction', [
+    ((1, 1), 'up'),
+    ((1, 4), 'down'),
+    ((1, 1),'left'),
+    ((1, 1),'right'),
 ])
-def test_move_into_wall_stays_put(start, direction, expected):
+def test_move_into_wall_stays_put(start, direction):
     maze = Maze(VALID_LAYOUT)
     player = Player(start[0], start[1], maze)
     player.move(direction)
-    assert (player.x, player.y) == expected
+    assert (player.x, player.y) == start
 
 # Invalid Test
 
@@ -71,9 +71,9 @@ def test_unknown_direction_raises():
 def test_starting_in_wall_raises():
     maze = Maze(VALID_LAYOUT)
     with pytest.raises(ValueError):
-        player = Player(0, 0, maze)
+        Player(0, 0, maze)
 
 def test_starting_out_of_bounds_raises():
     maze = Maze(VALID_LAYOUT)
     with pytest.raises(ValueError):
-        player = Player(10, 10, maze)
+        Player(10, 10, maze)
