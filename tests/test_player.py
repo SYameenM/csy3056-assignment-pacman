@@ -7,16 +7,23 @@ VALID_LAYOUT = [ # Test Layout
     '#.#...#',
     '#.#.#.#',
     '#.....#',
+    '#.....#',
     '#######'
 ]
 
 # Normal Test
 
-def test_move_right_into_open_tile():
+@pytest.mark.parametrize('direction, expected', [
+    ('up', (3, 2)),
+    ('down', (3, 4)),
+    ('left', (2, 3)),
+    ('right', (4, 3)),
+])
+def test_move_direction_into_open_tile(direction, expected):
     maze = Maze(VALID_LAYOUT)
-    player = Player(3, 1, maze)
-    player.move('right')
-    assert (player.x, player.y) == (4, 1)
+    player = Player(3, 3, maze)
+    player.move(direction)
+    assert (player.x, player.y) == expected
 
 # Boundary Test
 
@@ -25,6 +32,7 @@ def test_move_into_wall_stays_put():
     player = Player(1, 1, maze)
     player.move('up')
     assert (player.x, player.y) == (1, 1)
+
 
 # Invalid Test
 
