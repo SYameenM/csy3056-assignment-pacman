@@ -59,7 +59,7 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 ---
 
 ## 18-pytest-player-tests-fail-2
-**Test Function `test_move_right_into_open_tile` Failed:**:
+**Test Function `test_move_right_into_open_tile` Failed:**
 - Error showed that the player did not move at all, staying at `(3, 1)` instead of going `right` to `(4, 1)`
 
 **Cause:**
@@ -75,7 +75,7 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 ---
 
 ## 20-pytest-player-tests-fail-3
-**Test Function `test_move_into_wall_stays_put` Failed:**:
+**Test Function `test_move_into_wall_stays_put` Failed:**
 - There were 2 versions of this test, and the newer version was overridden by the original version, which hid the test
 - Initialising a `Player` object required 3 arguments, only 2 was provided
 
@@ -91,3 +91,40 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 **Lesson Learnt:**
 - Checking if the test function already exists, as the old version overridded the new test function
 - Making sure to satisfy all arguments needed for object methods
+
+---
+
+## 31-jenkins-build-7-stages & 34-jenkins-build-8-stages
+**Pipeline Failed At `Validate Application` (Now Named `Unit Tests`):**
+- The `Validate Application` stage steps tried running the test files without a command:
+    - `stage('Unit Tests') {`
+      `     steps {`
+      `         bat 'tests/test_package.py'`
+      `         bat 'tests/test_maze.py'`
+      `         bat 'tests/test_player.py'`
+      `     }`
+      `}`
+
+- An attempt was made to fix this by adding python at the beginning of the bat commands but that did not work either:
+    - `stage('Unit Tests') {`
+      `     steps {`
+      `         bat 'python tests/test_package.py'`
+      `         bat 'python tests/test_maze.py'`
+      `         bat 'python tests/test_player.py'`
+      `     }`
+      `}`
+- Jenkins output stages that there was no module named `pacman` even though there is
+
+**Fix:**
+- Added the full terminal pytest command for each test:
+    - `stage('Unit Tests') {`
+      `     steps {`
+      `         bat 'python -m pytest tests/test_package.py'`
+      `         bat 'python -m pytest tests/test_maze.py'`
+      `         bat 'python -m pytest tests/test_player.py'`
+      `     }`
+      `}`
+
+**Lessons Learnt:**
+- Remembering that bat runs Windows cmd so it should follow the same commands entered when testing the files in the terminal in Jenkins too
+- Thought that it was simplified, so the Unit Testing stage was rushed and completed incorrectly
