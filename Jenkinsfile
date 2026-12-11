@@ -7,11 +7,11 @@ pipeline {
 
         stage('Setup') { steps { bat 'python -m pip install -r requirements.txt' } }
 
-        stage('Validate Application') {
+        stage('Unit Tests') {
             steps {
-                bat 'tests/test_package.py'
-                bat 'tests/test_maze.py'
-                bat 'tests/test_player.py'
+                bat 'python tests/test_package.py'
+                bat 'python tests/test_maze.py'
+                bat 'python tests/test_player.py'
             }
         }
     }
