@@ -8,17 +8,15 @@ pipeline {
         stage('Setup') { steps { bat 'python -m pip install -r requirements.txt' } }
 
         stage('Unit Tests') {
-            steps {
-                bat 'python -m pytest tests/unit/test_package.py'
-                bat 'python -m pytest tests/unit/test_maze.py'
-                bat 'python -m pytest tests/unit/test_player.py'
-            }
+            steps { bat 'python -m pytest -v tests/unit --junitxml=reports/unit.xml' }
+
+            post { always { junit 'reports/unit.xml' } }
         }
 
         stage('Integration Tests') {
-            steps {
-                bat 'python -m pytest tests/integration/test_player_maze.py'
-            }
+            steps { bat 'python -m pytest -v tests/integration --junitxml=reports/integration.xml' }
+            
+            post { always { junit 'reports/integration/xml' } }
         }
     }
 }
