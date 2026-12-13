@@ -9,9 +9,15 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                bat 'python -m pytest tests/test_package.py'
-                bat 'python -m pytest tests/test_maze.py'
-                bat 'python -m pytest tests/test_player.py'
+                bat 'python -m pytest tests/unit/test_package.py'
+                bat 'python -m pytest tests/unit/test_maze.py'
+                bat 'python -m pytest tests/unit/test_player.py'
+            }
+        }
+
+        stage('Integration Tests') {
+            steps {
+                bat 'python -m pytest tests/integration/test_player_maze.py'
             }
         }
     }
