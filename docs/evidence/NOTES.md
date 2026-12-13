@@ -128,3 +128,12 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 **Lessons Learnt:**
 - Remembering that bat runs Windows cmd so it should follow the same commands entered when testing the files in the terminal in Jenkins too
 - Thought that it was simplified, so the Unit Testing stage was rushed and completed incorrectly
+
+---
+
+## 40-jenkins-build-10-stages
+**Pipeline Failed At `Unit Tests`:**
+- A change was made that restructured the test file locations, splitting up unit tests and integration tests, and Jenkinsfile was not updated to follow the correct location
+
+**Fix:**
+- Fixed pytest file locations to match the new location
