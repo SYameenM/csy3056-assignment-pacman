@@ -16,7 +16,7 @@ pipeline {
         stage('Integration Tests') {
             steps { bat 'python -m pytest -v tests/integration --junitxml=reports/integration.xml' }
             
-            post { always { junit 'reports/integration/xml' } }
+            post { always { junit 'reports/integration.xml' } }
         }
     }
 }
