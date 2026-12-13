@@ -18,5 +18,7 @@ pipeline {
             
             post { always { junit 'reports/integration.xml' } }
         }
+
+        stage('Package Release') { steps { bat 'python scripts/build_release.py %BUILD_NUMBER%' } }
     }
 }
