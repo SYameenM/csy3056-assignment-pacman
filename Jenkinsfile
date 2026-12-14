@@ -9,16 +9,16 @@ pipeline {
 
         stage('Unit Tests') {
             steps { bat 'python -m pytest -v tests/unit --junitxml=reports/unit.xml' }
-
             post { always { junit 'reports/unit.xml' } }
         }
 
         stage('Integration Tests') {
             steps { bat 'python -m pytest -v tests/integration --junitxml=reports/integration.xml' }
-            
             post { always { junit 'reports/integration.xml' } }
         }
 
         stage('Package Release') { steps { bat 'python scripts/build_release.py %BUILD_NUMBER%' } }
+
+        stage('Archive Release') { archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true }
     }
 }
