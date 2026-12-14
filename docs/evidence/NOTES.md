@@ -137,3 +137,10 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 
 **Fix:**
 - Fixed pytest file locations to match the new location
+
+---
+
+## 56-jenkins-build-15-console-output
+**Jenkinsfile Had A Start-Up Error:**
+- Jenkins `Archive Release` stage was not properly syntaxed and written, therefore breaking the build and pipeline
+- `steps {}` was missing for the `Archive Release` stage, so to fix this, it was added in
