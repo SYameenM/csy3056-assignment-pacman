@@ -19,6 +19,6 @@ pipeline {
 
         stage('Package Release') { steps { bat 'python scripts/build_release.py %BUILD_NUMBER%' } }
 
-        stage('Archive Release') { archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true }
+        stage('Archive Release') { steps { archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true } }
     }
 }
