@@ -19,6 +19,8 @@ pipeline {
 
         stage('Package Release') { steps { bat 'python scripts/build_release.py' } }
 
+        stage('Verify Release') { steps { bat 'python scripts/verify_release.py' } }
+
         stage('Archive Release') { steps { archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true } }
     
         stage('Build Metadata') {
