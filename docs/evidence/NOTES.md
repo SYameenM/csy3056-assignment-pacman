@@ -1,5 +1,6 @@
 # Evidence Notes
 This markdown file will be used to write any additional notes from evidence supplied
+(Used `Markdown Preview Enhanced` extension to view my notes, via the `Markdown Preview` section)
 
 ---
 
@@ -48,9 +49,10 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 
 **Fix:**
 - Checking if the new position for `maze.is_wall(x, y)` is not a wall and setting the player position to the new values with:
-        `if not self.maze.is_wall(new_x, new_y):`
-        `   self.x = new_x`
-        `   self.y = new_y`
+
+        if not self.maze.is_wall(new_x, new_y):
+           self.x = new_x
+           self.y = new_y
 
 **Evidence**
 - 17-pytest-player-tests-fail-2.png
@@ -97,33 +99,36 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 ## 31-jenkins-build-7-stages & 34-jenkins-build-8-stages
 **Pipeline Failed At `Validate Application` (Now Named `Unit Tests`):**
 - The `Validate Application` stage steps tried running the test files without a command:
-    - `stage('Unit Tests') {`
-      `     steps {`
-      `         bat 'tests/test_package.py'`
-      `         bat 'tests/test_maze.py'`
-      `         bat 'tests/test_player.py'`
-      `     }`
-      `}`
+
+        stage('Unit Tests') {
+            steps {
+                bat 'tests/test_package.py'
+                bat 'tests/test_maze.py'
+                bat 'tests/test_player.py'
+            }
+        }
 
 - An attempt was made to fix this by adding python at the beginning of the bat commands but that did not work either:
-    - `stage('Unit Tests') {`
-      `     steps {`
-      `         bat 'python tests/test_package.py'`
-      `         bat 'python tests/test_maze.py'`
-      `         bat 'python tests/test_player.py'`
-      `     }`
-      `}`
+
+        stage('Unit Tests') {
+            steps {
+                bat 'python tests/test_package.py'
+                bat 'python tests/test_maze.py'
+                bat 'python tests/test_player.py'
+            }
+        }
 - Jenkins output stages that there was no module named `pacman` even though there is
 
 **Fix:**
 - Added the full terminal pytest command for each test:
-    - `stage('Unit Tests') {`
-      `     steps {`
-      `         bat 'python -m pytest tests/test_package.py'`
-      `         bat 'python -m pytest tests/test_maze.py'`
-      `         bat 'python -m pytest tests/test_player.py'`
-      `     }`
-      `}`
+
+        stage('Unit Tests') {
+            steps {
+                bat 'python -m pytest tests/test_package.py'
+                bat 'python -m pytest tests/test_maze.py'
+                bat 'python -m pytest tests/test_player.py'
+            }
+        }
 
 **Lessons Learnt:**
 - Remembering that bat runs Windows cmd so it should follow the same commands entered when testing the files in the terminal in Jenkins too
@@ -144,3 +149,39 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 **Jenkinsfile Had A Start-Up Error:**
 - Jenkins `Archive Release` stage was not properly syntaxed and written, therefore breaking the build and pipeline
 - `steps {}` was missing for the `Archive Release` stage, so to fix this, it was added in
+
+---
+
+## 64-jenkins-build-17-build-info-wrong
+**Pipeline Successful, `build-info.txt` Does Not Show All Information**:
+- Inside `Build Metadata` stage, bat commands ran the following:
+
+        steps {
+            bat 'echo Build Number: %BUILD_NUMBER% > build-info.txt'
+            bat 'echo Git Commit:   %GIT_COMMIT% >> build-info.txt'
+            bat 'echo App Version:  %APP_VERSION% >> build-info.txt'
+            bat 'echo Release Date: date /t >> build-info.txt'
+            archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+        }
+
+- Output:
+
+        Build Number: 17 
+        Git Commit:    
+        App Version:   
+        Release Date: date /t
+
+**Cause And Fixes:**
+- Git Commit: `%GIT_COMMIT5` is provided by Jenkins's default checkout, which has been disabled via `options { skipDefaultCheckout(true) }`, so it is empty
+    -  Using `bat 'git rev-parse HEAD >> build-info.txt` uses git to provide the full hashed commit, with the downside that it is on the next line
+    - `bat 'git log -1 --oneline >> build-info.txt` was also added for the `Git Commit` section for extra information of the latest git commit which matches `git rev-parse HEAD`
+- App Version: `%APP_VERSION%` is blank as Windows does not know what `APP_VERSION` is form the Python File
+    - Using the Windows built-in function `findstr` finds `APP_VERSION` from `app_version.py`
+- Release Date: `echo` runs any text following it, so `date /t` was printed and was not run
+    - Windows has a built-in varaible for date and time, which is used instead: `%DATE%` & `%TIME%`
+
+**Lessons Learnt:**
+- Using rev-parse, which provides the same information as %GIT_COMMIT%
+- Using `findstr` Windows built-in function to find strings that can be used in `build-info.txt`
+- Using `%DATE%` and `%TIME%` Windows built-in functions to grab the date and time instead of `date /t`, since echo was used in-tandem
+
