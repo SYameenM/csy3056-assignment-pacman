@@ -10,3 +10,4 @@ htmlcov/
 .idea/
 reports/
 dist/
+build-info.txt
