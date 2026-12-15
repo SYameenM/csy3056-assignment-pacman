@@ -185,3 +185,15 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - Using `findstr` Windows built-in function to find strings that can be used in `build-info.txt`
 - Using `%DATE%` and `%TIME%` Windows built-in functions to grab the date and time instead of `date /t`, since echo was used in-tandem
 
+---
+
+## 67 & 68 Jenkins Verify Release Local Tests
+- Local tests were ran to ensure the outputs were as expected
+
+**Passing Test:**
+- `build_release.py` was unchanged and ran, which created the ZIP locally in `dist/`
+- `verify_release.py` was ran, which verified the ZIP archive
+
+**Failing Test:**
+- `build_release.py` was modfied and ran, which created the ZIP locally in `dist/`, but excluded `README.md`
+- `verify_release.py` was ran, which showed that the ZIP archive was invalid, and that `README.md` was in the missing list
