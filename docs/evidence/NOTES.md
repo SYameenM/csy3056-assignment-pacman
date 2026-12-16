@@ -213,3 +213,10 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - Tested with a small commit (adding evidence), then waiting after a few minutes, the build was created (and successful)
 - The polling checks for the latest commit at intervals, so several pushes between checks are combined into 1 build instead of having 1 build per push
 - Useful if multiple pushes and commits are made, like when working with a large group on the same branch / repo
+
+---
+
+## 83: Verifying Release Works
+- The ZIP for build 24 (successful) is extracted to check if the application works outside of the working environment
+- Used virtual environment (venv), installed requirements, and tested if the code ran by importing the files in the terminal
+- No errors displayed meant that running this worked
