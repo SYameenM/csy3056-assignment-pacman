@@ -197,3 +197,11 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 **Failing Test:**
 - `build_release.py` was modfied and ran, which created the ZIP locally in `dist/`, but excluded `README.md`
 - `verify_release.py` was ran, which showed that the ZIP archive was invalid, and that `README.md` was in the missing list
+
+---
+
+## 72 - 76: Deliberate Fail Testing Jenkins
+- A modification was made in `player.py` to make sure that the tests fail, so that the Jenkins build fails
+- In build 21, stage `Unit Tests` failed and showed red, and teh rest of the stages were skipped (shown in stages)
+- The console output shows the test assertions failing in `Unit Tests`, which skips the rest of the pipeline
+- No build artifacts are made as a result
