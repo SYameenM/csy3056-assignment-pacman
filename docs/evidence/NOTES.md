@@ -205,3 +205,11 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - In build 21, stage `Unit Tests` failed and showed red, and teh rest of the stages were skipped (shown in stages)
 - The console output shows the test assertions failing in `Unit Tests`, which skips the rest of the pipeline
 - No build artifacts are made as a result
+
+---
+
+## 81 & 82: Adding Poll SCM To Trigger Builds
+- Jenkins has an option to trigger builds after making git pushes, this is implemented and noted in Jenkins
+- Tested with a small commit (adding evidence), then waiting after a few minutes, the build was created (and successful)
+- The polling checks for the latest commit at intervals, so several pushes between checks are combined into 1 build instead of having 1 build per push
+- Useful if multiple pushes and commits are made, like when working with a large group on the same branch / repo
