@@ -8,3 +8,6 @@ htmlcov/
 *.zip
 .vscode/
 .idea/
+reports/
+dist/
+build-info.txt

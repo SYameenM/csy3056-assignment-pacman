@@ -1,18 +1,37 @@
 pipeline {
     agent any
+    options { skipDefaultCheckout(true) }
 
     stages {
-        stage('Hello Jenkins') {
-            steps {
-                echo 'Hello from the CSY3056 AS1 Jenkins scaffold.'
-                echo 'This Jenkinsfile is only a starting point.'
-                echo 'You must adapt it to install dependencies, run pytest, and support your CI/CD evidence.'
-            }
+        stage('Checkout') { steps { checkout scm } }
+
+        stage('Setup') { steps { bat 'python -m pip install -r requirements.txt' } }
+
+        stage('Unit Tests') {
+            steps { bat 'python -m pytest -v tests/unit --junitxml=reports/unit.xml' }
+            post { always { junit 'reports/unit.xml' } }
         }
 
-        stage('Check Workspace') {
+        stage('Integration Tests') {
+            steps { bat 'python -m pytest -v tests/integration --junitxml=reports/integration.xml' }
+            post { always { junit 'reports/integration.xml' } }
+        }
+
+        stage('Package Release') { steps { bat 'python scripts/build_release.py' } }
+
+        stage('Verify Release') { steps { bat 'python scripts/verify_release.py' } }
+
+        stage('Archive Release') { steps { archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true } }
+    
+        stage('Build Metadata') {
             steps {
-                bat 'dir'
+                bat 'echo Build Number: %BUILD_NUMBER% > build-info.txt'
+                bat 'findstr APP_VERSION app_version.py >> build-info.txt'
+                bat 'echo Release Date: %DATE% >> build-info.txt'
+                bat 'echo Git Commit: >> build-info.txt'
+                bat 'git rev-parse HEAD >> build-info.txt'
+                bat 'git log -1 --oneline >> build-info.txt'
+                archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
             }
         }
     }

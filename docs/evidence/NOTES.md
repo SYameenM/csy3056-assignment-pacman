@@ -1,5 +1,6 @@
 # Evidence Notes
 This markdown file will be used to write any additional notes from evidence supplied
+(Used `Markdown Preview Enhanced` extension to view my notes, via the `Markdown Preview` section)
 
 ---
 
@@ -48,9 +49,10 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 
 **Fix:**
 - Checking if the new position for `maze.is_wall(x, y)` is not a wall and setting the player position to the new values with:
-        `if not self.maze.is_wall(new_x, new_y):`
-        `   self.x = new_x`
-        `   self.y = new_y`
+
+        if not self.maze.is_wall(new_x, new_y):
+           self.x = new_x
+           self.y = new_y
 
 **Evidence**
 - 17-pytest-player-tests-fail-2.png
@@ -59,7 +61,7 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 ---
 
 ## 18-pytest-player-tests-fail-2
-**Test Function `test_move_right_into_open_tile` Failed:**:
+**Test Function `test_move_right_into_open_tile` Failed:**
 - Error showed that the player did not move at all, staying at `(3, 1)` instead of going `right` to `(4, 1)`
 
 **Cause:**
@@ -75,7 +77,7 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 ---
 
 ## 20-pytest-player-tests-fail-3
-**Test Function `test_move_into_wall_stays_put` Failed:**:
+**Test Function `test_move_into_wall_stays_put` Failed:**
 - There were 2 versions of this test, and the newer version was overridden by the original version, which hid the test
 - Initialising a `Player` object required 3 arguments, only 2 was provided
 
@@ -91,3 +93,130 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 **Lesson Learnt:**
 - Checking if the test function already exists, as the old version overridded the new test function
 - Making sure to satisfy all arguments needed for object methods
+
+---
+
+## 31-jenkins-build-7-stages & 34-jenkins-build-8-stages
+**Pipeline Failed At `Validate Application` (Now Named `Unit Tests`):**
+- The `Validate Application` stage steps tried running the test files without a command:
+
+        stage('Unit Tests') {
+            steps {
+                bat 'tests/test_package.py'
+                bat 'tests/test_maze.py'
+                bat 'tests/test_player.py'
+            }
+        }
+
+- An attempt was made to fix this by adding python at the beginning of the bat commands but that did not work either:
+
+        stage('Unit Tests') {
+            steps {
+                bat 'python tests/test_package.py'
+                bat 'python tests/test_maze.py'
+                bat 'python tests/test_player.py'
+            }
+        }
+- Jenkins output stages that there was no module named `pacman` even though there is
+
+**Fix:**
+- Added the full terminal pytest command for each test:
+
+        stage('Unit Tests') {
+            steps {
+                bat 'python -m pytest tests/test_package.py'
+                bat 'python -m pytest tests/test_maze.py'
+                bat 'python -m pytest tests/test_player.py'
+            }
+        }
+
+**Lessons Learnt:**
+- Remembering that bat runs Windows cmd so it should follow the same commands entered when testing the files in the terminal in Jenkins too
+- Thought that it was simplified, so the Unit Testing stage was rushed and completed incorrectly
+
+---
+
+## 40-jenkins-build-10-stages
+**Pipeline Failed At `Unit Tests`:**
+- A change was made that restructured the test file locations, splitting up unit tests and integration tests, and Jenkinsfile was not updated to follow the correct location
+
+**Fix:**
+- Fixed pytest file locations to match the new location
+
+---
+
+## 56-jenkins-build-15-console-output
+**Jenkinsfile Had A Start-Up Error:**
+- Jenkins `Archive Release` stage was not properly syntaxed and written, therefore breaking the build and pipeline
+- `steps {}` was missing for the `Archive Release` stage, so to fix this, it was added in
+
+---
+
+## 64-jenkins-build-17-build-info-wrong
+**Pipeline Successful, `build-info.txt` Does Not Show All Information**:
+- Inside `Build Metadata` stage, bat commands ran the following:
+
+        steps {
+            bat 'echo Build Number: %BUILD_NUMBER% > build-info.txt'
+            bat 'echo Git Commit:   %GIT_COMMIT% >> build-info.txt'
+            bat 'echo App Version:  %APP_VERSION% >> build-info.txt'
+            bat 'echo Release Date: date /t >> build-info.txt'
+            archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+        }
+
+- Output:
+
+        Build Number: 17 
+        Git Commit:    
+        App Version:   
+        Release Date: date /t
+
+**Cause And Fixes:**
+- Git Commit: `%GIT_COMMIT5` is provided by Jenkins's default checkout, which has been disabled via `options { skipDefaultCheckout(true) }`, so it is empty
+    -  Using `bat 'git rev-parse HEAD >> build-info.txt` uses git to provide the full hashed commit, with the downside that it is on the next line
+    - `bat 'git log -1 --oneline >> build-info.txt` was also added for the `Git Commit` section for extra information of the latest git commit which matches `git rev-parse HEAD`
+- App Version: `%APP_VERSION%` is blank as Windows does not know what `APP_VERSION` is form the Python File
+    - Using the Windows built-in function `findstr` finds `APP_VERSION` from `app_version.py`
+- Release Date: `echo` runs any text following it, so `date /t` was printed and was not run
+    - Windows has a built-in varaible for date and time, which is used instead: `%DATE%` & `%TIME%`
+
+**Lessons Learnt:**
+- Using rev-parse, which provides the same information as %GIT_COMMIT%
+- Using `findstr` Windows built-in function to find strings that can be used in `build-info.txt`
+- Using `%DATE%` and `%TIME%` Windows built-in functions to grab the date and time instead of `date /t`, since echo was used in-tandem
+
+---
+
+## 67 & 68 Jenkins Verify Release Local Tests
+- Local tests were ran to ensure the outputs were as expected
+
+**Passing Test:**
+- `build_release.py` was unchanged and ran, which created the ZIP locally in `dist/`
+- `verify_release.py` was ran, which verified the ZIP archive
+
+**Failing Test:**
+- `build_release.py` was modfied and ran, which created the ZIP locally in `dist/`, but excluded `README.md`
+- `verify_release.py` was ran, which showed that the ZIP archive was invalid, and that `README.md` was in the missing list
+
+---
+
+## 72 - 76: Deliberate Fail Testing Jenkins
+- A modification was made in `player.py` to make sure that the tests fail, so that the Jenkins build fails
+- In build 21, stage `Unit Tests` failed and showed red, and teh rest of the stages were skipped (shown in stages)
+- The console output shows the test assertions failing in `Unit Tests`, which skips the rest of the pipeline
+- No build artifacts are made as a result
+
+---
+
+## 81 & 82: Adding Poll SCM To Trigger Builds
+- Jenkins has an option to trigger builds after making git pushes, this is implemented and noted in Jenkins
+- Tested with a small commit (adding evidence), then waiting after a few minutes, the build was created (and successful)
+- The polling checks for the latest commit at intervals, so several pushes between checks are combined into 1 build instead of having 1 build per push
+- Useful if multiple pushes and commits are made, like when working with a large group on the same branch / repo
+
+---
+
+## 83: Verifying Release Works
+- The ZIP for build 24 (successful) is extracted to check if the application works outside of the working environment
+- Used virtual environment (venv), installed requirements, and tested if the code ran by importing the files in the terminal
+- No errors displayed meant that running this worked
