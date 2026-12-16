@@ -2,7 +2,7 @@ DIRECTIONS = { # Mapping Direction Names To Change x And y Values
     'up':       (0, -1),
     'down':     (0, 1),
     'left':     (-1, 0),
-    'right':    (10, 0), # Deliberate Mistake
+    'right':    (1, 0),
 }
 
 class Player:
