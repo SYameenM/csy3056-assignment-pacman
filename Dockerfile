@@ -1,5 +1,11 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
-CMD ["python", "-c", "print('Hello from the CSY3056 AS1 Docker scaffold. You must adapt this Dockerfile for your own Python component.')"]
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt 
+
+COPY pacman ./pacman
+COPY tests ./tests
+
+CMD ["python", "-m", "pytest", "-v"]
