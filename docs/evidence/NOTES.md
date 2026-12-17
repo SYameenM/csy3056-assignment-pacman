@@ -226,3 +226,17 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 ## 85: Docker Local Build And Images Test Run
 - A local docker build image was made and ran to test if it worked
 - Inside the `DockerFile`, `--no-cache-dir` was added in the `pip install` to make sure that the copied download files are not kept in a hidden cache folder, as the image would have no use for them, saving space
+
+---
+
+## 86 & 87: Adding .dockerignore And Reducing Context
+**Initial Understanding:**
+- 86 showcases the transferred context being reduced compared to image 85
+- Previous build showed ` => => transferring context: 45.95kB`
+- New build showed `=> => transferring context: 1.73kB`
+
+**Fix And Lesson Learnt:**
+- Used `docker builder prune -f` to clear all build cache
+- Removed `.dockerignore` on first build, and readded file on second build to make a fair test between differnces
+- Both builds showed ` => => transferring context: 45.95kB`
+- Keeping .dockerignore regardless as a safety net, such as if `COPY` command includes extra files that should not be there, helps reduce leakage
