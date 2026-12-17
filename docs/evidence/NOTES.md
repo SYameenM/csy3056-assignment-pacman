@@ -220,3 +220,9 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - The ZIP for build 24 (successful) is extracted to check if the application works outside of the working environment
 - Used virtual environment (venv), installed requirements, and tested if the code ran by importing the files in the terminal
 - No errors displayed meant that running this worked
+
+---
+
+## 85: Docker Local Build And Images Test Run
+- A local docker build image was made and ran to test if it worked
+- Inside the `DockerFile`, `--no-cache-dir` was added in the `pip install` to make sure that the copied download files are not kept in a hidden cache folder, as the image would have no use for them, saving space
