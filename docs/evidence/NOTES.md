@@ -276,3 +276,10 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - Added Jenkins stages to build the image and run the container
 - When building in Jenkins, the `Docker Build Image` stage showed that the image name was `csy3056-pacman:jenkins-build-28`
 - Checking locally using `docker images`, the same image was viewable: `csy3056-pacman:jenkins-build-28`
+
+---
+
+## 100: Jenkins Build 31 Failing Due To Branch Specifier
+- Swapped `Branch Specifier` to `configuration/security-gate`
+- Pipeline immediately failed due to the branch not existing
+- Forgot to push the branch to git, resulting in the pipeline failing immediately
