@@ -17,6 +17,10 @@ pipeline {
             post { always { junit 'reports/integration.xml' } }
         }
 
+        stage('Docker Build Image') { steps { bat 'docker build -t csy3056-pacman:jenkins-build-%BUILD_NUMBER% .' } }
+        
+        stage('Docker Container Test') { steps { bat 'docker run --rm csy3056-pacman:jenkins-build-%BUILD_NUMBER%' } }
+
         stage('Package Release') { steps { bat 'python scripts/build_release.py' } }
 
         stage('Verify Release') { steps { bat 'python scripts/verify_release.py' } }
