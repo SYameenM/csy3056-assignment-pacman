@@ -220,3 +220,59 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - The ZIP for build 24 (successful) is extracted to check if the application works outside of the working environment
 - Used virtual environment (venv), installed requirements, and tested if the code ran by importing the files in the terminal
 - No errors displayed meant that running this worked
+
+---
+
+## 85: Docker Local Build And Images Test Run
+- A local docker build image was made and ran to test if it worked
+- Inside the `DockerFile`, `--no-cache-dir` was added in the `pip install` to make sure that the copied download files are not kept in a hidden cache folder, as the image would have no use for them, saving space
+
+---
+
+## 86 & 87: Adding .dockerignore And Reducing Context
+**Initial Understanding:**
+- 86 showcases the transferred context being reduced compared to image 85
+- Previous build showed ` => => transferring context: 45.95kB`
+- New build showed `=> => transferring context: 1.73kB`
+
+**Fix And Lesson Learnt:**
+- Used `docker builder prune -f` to clear all build cache
+- Removed `.dockerignore` on first build, and readded file on second build to make a fair test between differnces
+- Both builds showed ` => => transferring context: 45.95kB`
+- Keeping .dockerignore regardless as a safety net, such as if `COPY` command includes extra files that should not be there, helps reduce leakage
+
+---
+
+## 88 & 89: Local Container Testing
+- A local test on the container was carried out, to make sure that the container is still there after it exits and that the output and logs are available for it
+- Commands entered:
+
+        docker run csy3056-pacman:docker-config-2
+        docker ps -a
+        docker logs csy3056-pacman:docker-config-2
+        docker logs elated_franklin
+        docker rm elated_franklin
+
+- When creating the container, `--name <insert_name>` was forgotten, so when checking out `docker ps -a`, `elated_franklin` was the name given since a name was not provided intially
+- Another container test was done with the container actually being named being `pacman-test` with the commands entered:
+
+        docker run --name pacman-test csy3056-pacman:docker-config-2
+        docker ps -a
+        docker logs pacman-test
+        docker rm pacman-test
+
+---
+
+## 90: Local Version VS Docker Container Version
+- Local Python = 3.12.10
+- Container Python = 3.12.16
+- Versions differ due to `3.12-slim` since slim is floating tag
+    - Pulls newest 3.12.x version when image is build
+- Good as it receives bug / security fixes automatically while pinning to python version 3.12
+
+---
+
+## 95: Jenkins Build 28 Building Docker Image, Matches Local Docker Images
+- Added Jenkins stages to build the image and run the container
+- When building in Jenkins, the `Docker Build Image` stage showed that the image name was `csy3056-pacman:jenkins-build-28`
+- Checking locally using `docker images`, the same image was viewable: `csy3056-pacman:jenkins-build-28`
