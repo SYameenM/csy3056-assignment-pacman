@@ -269,3 +269,10 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - Versions differ due to `3.12-slim` since slim is floating tag
     - Pulls newest 3.12.x version when image is build
 - Good as it receives bug / security fixes automatically while pinning to python version 3.12
+
+---
+
+## 95: Jenkins Build 28 Building Docker Image, Matches Local Docker Images
+- Added Jenkins stages to build the image and run the container
+- When building in Jenkins, the `Docker Build Image` stage showed that the image name was `csy3056-pacman:jenkins-build-28`
+- Checking locally using `docker images`, the same image was viewable: `csy3056-pacman:jenkins-build-28`
