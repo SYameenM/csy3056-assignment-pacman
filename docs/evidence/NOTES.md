@@ -24,7 +24,7 @@ This markdown file will be used to write any additional notes from evidence supp
 - The layout is a list of rows, so the row (y) must come first
 
 Other tests missed this as they used tiles that give the same answer both ways, so bug was hidden:
-- (0, 0) swapped = (0, 0) -> Cannot tell the difference
+- (0, 0) swapped = (0, 0) -> `Cann`ot tell the difference
 
 **Fix:**
 - Changed to `self.layout[y][x]`
@@ -326,8 +326,43 @@ There is still the risk that low severity issues will no longer show in the Jenk
 **Fix - Jenkins Build 36 GREEN:**
 - Git Reference:
 
-        82d5600 (HEAD -> configuration/security-gate) Removed File: unsafe_shell_execution.py
+        82d5600 (HEAD -> configuration`/sec`urity-gate) Removed File: unsafe_shell_execution.py
 
 - Deleted `unsafe_example.py`, Security Gate passed again and every stage ran
 
 Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
+
+---
+
+## 106: Logging Added To Maze And Player
+- Added Python `logging` to `maze.py` and `player.py`
+    - Lecture 10 slide 26: Python logging as a monitoring tool
+    - Details from the Python Logging HOWTO in slide 33's further reading
+- Each module gets its own logger with `logging.getLogger(__name__)`, so every log line shows which file it came from
+- The logic package only writes logs and never calls `basicConfig()`. When implementing the pygame UI, that will decide where logs go and how much is shown
+
+**Log Levels Chosen:**
+- `INFO`: move blocked by a wall. Normal gameplay, but worth recording
+- `WARNING`: invalid direction. One input gets rejected, the game carries on
+- `ERROR`: invalid start position or invalid maze layout. The level can't be set up at all
+- No log on a successful move, since logging every step would bury the important lines
+    - Same idea as alert fatigue, Lecture 10 slide 20
+
+**Checked Manually In The Python Shell:**
+- Set logging format to:
+        
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+- Adds timestamp, level and module name
+    - Similar to Lecture 10 slide 14's log example
+- Moving into a wall -> `INFO` line
+- Bad direction, wall start, empty maze -> `WARNING` / `ERROR` line followed by `ValueError`
+- `python -m pytest -v` still showed all tests passing, since logging doesn't change behaviour
+
+**Lessons Learnt:**
+- Logging is the proper version of debug print statements (similar to Java project assignment):
+    - Levels control the noise
+    - Log lines can stay in the code
+    - Output can go to console, in a file or `docker logs` without changing the code
+- Without `basicConfig`, Python still prints `WARNING` and above as bare messages, but `INFO` only shows once the level is set to `INFO`
+- Currently the Docker container runs `pytest`, which captures logs and only shows them when a test fails, so gameplay logs would show when the game itself runs
