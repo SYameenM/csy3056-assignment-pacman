@@ -17,6 +17,13 @@ pipeline {
             post { always { junit 'reports/integration.xml' } }
         }
 
+        stage('Security Gate') { 
+            steps {
+                bat 'python -m pip install bandit==1.9.4'
+                bat 'python -m bandit -r pacman -ll'
+            }
+        }
+
         stage('Docker Build Image') { steps { bat 'docker build -t csy3056-pacman:jenkins-build-%BUILD_NUMBER% .' } }
         
         stage('Docker Container Test') { steps { bat 'docker run --rm csy3056-pacman:jenkins-build-%BUILD_NUMBER%' } }
