@@ -283,3 +283,14 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - Swapped `Branch Specifier` to `configuration/security-gate`
 - Pipeline immediately failed due to the branch not existing
 - Forgot to push the branch to git, resulting in the pipeline failing immediately
+
+---
+
+## 103: Bandit False Positives On Tests Folder
+- Using `bandit` locally on the `tests/` folder displayed 12 `low severity, high confidence issues` due to assertions being used
+- Issue message:
+
+        Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+
+- This is perfectly fine, as the point of the `tests/` folder is to be tested using `pytest`; this creates a false positive so we avoid using bandit on the tests folder and use it on pacman instead
+- `tests/` is not shipped either in the ZIP files. `verify_release.py` checks that `tests/` is not included in the ZIP file, so the security gate should only really check what actually gets released
