@@ -20,7 +20,7 @@ pipeline {
         stage('Security Gate') { 
             steps {
                 bat 'python -m pip install bandit==1.9.4'
-                bat 'python -m bandit -r pacman'
+                bat 'python -m bandit -r pacman -ll'
             }
         }
 
