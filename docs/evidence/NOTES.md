@@ -295,7 +295,7 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - This is perfectly fine, as the point of the `tests/` folder is to be tested using `pytest`; this creates a false positive so we avoid using bandit on the tests folder and use it on pacman instead
 - `tests/` is not shipped either in the ZIP files. `verify_release.py` checks that `tests/` is not included in the ZIP file, so the security gate should only really check what actually gets released
 
---
+---
 
 ## 104: Jenkins Build 33 With Security Gate Stage
 - Added a `Security Gate` stage that installs and runs Bandit inside the `Jenkinsfile` instead of adding it to `requirements.txt`
@@ -309,3 +309,25 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - Pacman will include some form of randomisation, which Bandit will flag up as a `low severity` issue
 
 There is still the risk that low severity issues will no longer show in the Jenkins console, so they are reviewed by running Bandit locally without `-ll`
+
+---
+
+## 105: Deliberate Security Gate Failure (Builds 35 & 36, Red - Green)
+- Added `pacman/logic/unsafe_example.py` with a function that runs a command using `subprocess.run(command, shell=True)` 
+    - Follows Lecture 11 slide 20: "unsafe shell execution"
+- Function is never called. Bandit reads the code, it does not run, which is enough to test the gate
+- Checked locally first: `python -m bandit -r pacman` flagged `B602 (High severity, High confidence)` and exit code was `1`
+
+**Jenkins Build 35 RED:**
+- Unit Tests and Integration Tests passed, Security Gate failed on `B602`
+- `Docker Build Image`, `Docker Container Test`, `Package Release`, `Verify Release`, `Archive Release` and `Build Metadata` were all skipped, so no image and no artifact were created
+- Shows that passing tests doesn't mean the code is secure, and that the gate stops unsafe code before it is packaged or released
+
+**Fix - Jenkins Build 36 GREEN:**
+- Git Reference:
+
+        82d5600 (HEAD -> configuration/security-gate) Removed File: unsafe_shell_execution.py
+
+- Deleted `unsafe_example.py`, Security Gate passed again and every stage ran
+
+Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
