@@ -1,6 +1,6 @@
 # Evidence Notes
 This markdown file will be used to write any additional notes from evidence supplied
-(Used `Markdown Preview Enhanced` extension to view my notes, via the `Markdown Preview` section)
+(Used `Markdown Preview Enhanced` extension in VS Code to view my notes, via the `Markdown Preview` section)
 
 ---
 
@@ -294,3 +294,18 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 
 - This is perfectly fine, as the point of the `tests/` folder is to be tested using `pytest`; this creates a false positive so we avoid using bandit on the tests folder and use it on pacman instead
 - `tests/` is not shipped either in the ZIP files. `verify_release.py` checks that `tests/` is not included in the ZIP file, so the security gate should only really check what actually gets released
+
+--
+
+## 104: Jenkins Build 33 With Security Gate Stage
+- Added a `Security Gate` stage that installs and runs Bandit inside the `Jenkinsfile` instead of adding it to `requirements.txt`
+- `requirements.txt` is used by Jenkins setup, Docker image, and the release ZIP, this keeps Bandit out of the image and out of the user's install (separates development tools from what the game needs to run)
+- Pinned Bandit version to `bandit==1.9.4` so every build scans with the same version and results don't change unexpectedly
+
+**Slightly altered security gate to reduce strictness (Build 34):**
+- Build 33 ran `bandit -r pacman` with no severity filter, so any low severity issue would fail the Security Gate stage and skip every stage after it (no image, package or archive)
+- This application will use Python's `random` module (for maze generation, ghosts), which Bandit flags as `B311`, a low severity issue. Not a real risk as this isn't used for security
+- If a low severity issue is identified, it will result in the security gate stage failing, skipping the rest of the pipeline and resulting in a failure
+- Pacman will include some form of randomisation, which Bandit will flag up as a `low severity` issue
+
+There is still the risk that low severity issues will no longer show in the Jenkins console, so they are reviewed by running Bandit locally without `-ll`
