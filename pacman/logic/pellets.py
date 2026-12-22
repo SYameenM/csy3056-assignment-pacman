@@ -12,13 +12,13 @@ class Pellets:
             raise ValueError('Pellets Must Be Within Maze')
 
         self.maze = maze
-        self.start = (start.x , start.y) # Player Starting Position
-        self.positions = {} # Stores In Location Of All Pellets
+        self.start = (start[0] , start[1]) # Player Starting Position
+        self.positions = set() # Stores In Location Of All Pellets
 
-        for row in maze.layout:
-            for tile in row: 
-                if tile != '#' and tile != self.start: # If Path Is Not Wall Nor Starting Position
-                    self.positions.add((row, tile))
+        for y in range(maze.height): 
+            for x in range(maze.width):
+                if not maze.is_wall(x, y) and (x, y) != self.start: # If Path Is Not Wall Nor Starting Position
+                    self.positions.add((x, y))
 
         if len(self.positions) == 0:
             logger.error('NO PELLETS: Maze Has No Pellets, Guarantees Win')

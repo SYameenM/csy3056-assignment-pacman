@@ -20,7 +20,7 @@ def test_eating_pellet_returns_points_and_removes_pellet():
 
 def test_same_pellet_only_scores_once():
     pellets = Pellets(Maze(SMALL_LAYOUT), (1, 1))
-    pellets.eat(2, 1)
+    assert pellets.eat(2, 1) == PELLET_POINTS
     assert pellets.eat(2, 1) == 0
 
 # Invalid Test
