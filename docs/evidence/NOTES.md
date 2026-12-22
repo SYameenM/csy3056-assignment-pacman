@@ -302,7 +302,7 @@ Other tests missed this as they used tiles that give the same answer both ways, 
 - `requirements.txt` is used by Jenkins setup, Docker image, and the release ZIP, this keeps Bandit out of the image and out of the user's install (separates development tools from what the game needs to run)
 - Pinned Bandit version to `bandit==1.9.4` so every build scans with the same version and results don't change unexpectedly
 
-**Slightly altered security gate to reduce strictness (Build 34):**
+**Slightly Altered Security Gate To Reduce Strictness (Build 34):**
 - Build 33 ran `bandit -r pacman` with no severity filter, so any low severity issue would fail the Security Gate stage and skip every stage after it (no image, package or archive)
 - This application will use Python's `random` module (for maze generation, ghosts), which Bandit flags as `B311`, a low severity issue. Not a real risk as this isn't used for security
 - If a low severity issue is identified, it will result in the security gate stage failing, skipping the rest of the pipeline and resulting in a failure
@@ -313,7 +313,7 @@ There is still the risk that low severity issues will no longer show in the Jenk
 ---
 
 ## 105: Deliberate Security Gate Failure (Builds 35 & 36, Red - Green)
-- Added `pacman/logic/unsafe_example.py` with a function that runs a command using `subprocess.run(command, shell=True)` 
+- Added `pacman/logic/unsafe_shell_execution.py` with a function that runs a command using `subprocess.run(command, shell=True)` 
     - Follows Lecture 11 slide 20: "unsafe shell execution"
 - Function is never called. Bandit reads the code, it does not run, which is enough to test the gate
 - Checked locally first: `python -m bandit -r pacman` flagged `B602 (High severity, High confidence)` and exit code was `1`
@@ -326,9 +326,9 @@ There is still the risk that low severity issues will no longer show in the Jenk
 **Fix - Jenkins Build 36 GREEN:**
 - Git Reference:
 
-        82d5600 (HEAD -> configuration`/sec`urity-gate) Removed File: unsafe_shell_execution.py
+        82d5600 (HEAD -> configuration/security-gate) Removed File: unsafe_shell_execution.py
 
-- Deleted `unsafe_example.py`, Security Gate passed again and every stage ran
+- Deleted `unsafe_shell_execution.py`, Security Gate passed again and every stage ran
 
 Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 
@@ -366,3 +366,94 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
     - Output can go to console, in a file or `docker logs` without changing the code
 - Without `basicConfig`, Python still prints `WARNING` and above as bare messages, but `INFO` only shows once the level is set to `INFO`
 - Currently the Docker container runs `pytest`, which captures logs and only shows them when a test fails, so gameplay logs would show when the game itself runs
+
+---
+
+## 111: Jenkins Test Result Trend:
+- This is a graph shown in the `csy3056-pacman` jobs page
+- Displays tests passing per build
+- Displays the deliberate fail made on `Build 21`, showing 1 failed test, and 43 passing
+
+---
+
+## 112: Jenkins Build Time Trend:
+- This graphs shows the build times across all the builds in `csy3056-pacan` job
+- Displays how the build times spiked at build 29, which is where Docker was integrated into the Jenkins pipeline
+- Displays how build times spiked and rose at build 33, which is where the security stage was added into the Jenkins pipeline
+    - This is acceptible as it thoroughly checks through the files, ensuring confidence that there are no issues present
+
+---
+
+## 113 & 114: Rollbacks:
+- As Jenkins creates builds inside of the `csy3056-pacman` job, the older builds are accessible with their archived ZIPs which can be accessed and used
+    - This applies to the older Docker images, and how containers can be created and ran to try out older versions of the application
+
+---
+
+## 115 - 119: `feature/pellets` Build Fails:
+- Jenkins Build 42 failed due to `Unit Tests` stage failing when `pellets.py` and `test_pellets.py` were created
+
+### 3 bugs were found and fixed:
+
+**Stepping Into Tuple Attributes Rather Than Accessing Tuple Index:**
+- Pytest spotted this issue with the error message:
+
+        self.start = (start.x , start.y) # Player Starting Position
+                      ^^^^^^^
+        AttributeError: 'tuple' object has no attribute 'x'
+
+- Accessing `start` positions required the index, which is how it was fixed:
+
+        self.start = (start[0] , start[1]) # Player Starting Position
+
+**`self.position` Being Defined As A Dictionary Rather Than A Set:**
+- Initially `self.position` was defined as a dictionary instead of a set via:
+
+        self.position = {}
+    
+- This was spotted as hovering the mouse over this in VSCode identified this as a `dict`, this was fixed by using `set()` instead hen initialising `self.position`:
+
+        self.position = set()
+
+**Looping Logic For Adding Pellet Positions:**
+- The original looping gave the rows text rather than the positions, meaning that row would give (example) `('#...#', '.')` instead of the location values like `(2, 1)`
+- The conditions would also cause issues as:
+    - The first condition compares `tuple` values to a `boolean` (`maze.is_wall` returns boolean on if the given `x` and `y` is a wall or not)
+    - The second condition compares if a `character` (`'.'`) is not the same as the `start tuple` (`'(2, 1)'`)
+
+- Original Loop:
+
+        for row in range(maze.width):
+            for height in range(maze.height): 
+                if (row, height) != maze.is_wall(row, height) and (row, height) != self.start: # If Path Is Not Wall Nor Starting Position
+                    self.positions.add((row, height))
+
+- Fixed Loop:
+
+        for y in range(maze.height): 
+            for x in range(maze.width):
+                if not maze.is_wall(x, y) and (x, y) != self.start: # If Path Is Not Wall Nor Starting Position
+                    self.positions.add((x, y))
+
+- Using `range()` to get the index values for the `maze.height` and `maze.width`, which fixes the 2nd `if` condition
+- Using `not maze.is_wall(x, y)` in the first part of the `if` condition as a comparison is not needed since it returns a `boolean` regardless
+
+### Build 43 fail
+- Build 43 failed due to Docker Desktop not being open, so the docker stage could not be carried out
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+---
+
+Bottom Line To Make Viewing The MD Preview Easier
