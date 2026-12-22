@@ -3,7 +3,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 WALL = '#' # Cannot Go Through Walls
-PATH = '.' # May Also Be Used For Points
+PATH = '.'
 VALID_TILES = { WALL, PATH }
 
 class Maze:
