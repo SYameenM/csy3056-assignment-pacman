@@ -387,3 +387,73 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 ## 113 & 114: Rollbacks:
 - As Jenkins creates builds inside of the `csy3056-pacman` job, the older builds are accessible with their archived ZIPs which can be accessed and used
     - This applies to the older Docker images, and how containers can be created and ran to try out older versions of the application
+
+---
+
+## 115 - 119: `feature/pellets` Build Fails:
+- Jenkins Build 42 failed due to `Unit Tests` stage failing when `pellets.py` and `test_pellets.py` were created
+
+### 3 bugs were found and fixed:
+
+**Stepping Into Tuple Attributes Rather Than Accessing Tuple Index:**
+- Pytest spotted this issue with the error message:
+
+        self.start = (start.x , start.y) # Player Starting Position
+                      ^^^^^^^
+        AttributeError: 'tuple' object has no attribute 'x'
+
+- Accessing `start` positions required the index, which is how it was fixed:
+
+        self.start = (start[0] , start[1]) # Player Starting Position
+
+**`self.position` Being Defined As A Dictionary Rather Than A Set:**
+- Initially `self.position` was defined as a dictionary instead of a set via:
+
+        self.position = {}
+    
+- This was spotted as hovering the mouse over this in VSCode identified this as a `dict`, this was fixed by using `set()` instead hen initialising `self.position`:
+
+        self.position = set()
+
+**Looping Logic For Adding Pellet Positions:**
+- The original looping gave the rows text rather than the positions, meaning that row would give (example) `('#...#', '.')` instead of the location values like `(2, 1)`
+- The conditions would also cause issues as:
+    - The first condition compares `tuple` values to a `boolean` (`maze.is_wall` returns boolean on if the given `x` and `y` is a wall or not)
+    - The second condition compares if a `character` (`'.'`) is not the same as the `start tuple` (`'(2, 1)'`)
+
+- Original Loop:
+
+        for row in range(maze.width):
+            for height in range(maze.height): 
+                if (row, height) != maze.is_wall(row, height) and (row, height) != self.start: # If Path Is Not Wall Nor Starting Position
+                    self.positions.add((row, height))
+
+- Fixed Loop:
+
+        for y in range(maze.height): 
+            for x in range(maze.width):
+                if not maze.is_wall(x, y) and (x, y) != self.start: # If Path Is Not Wall Nor Starting Position
+                    self.positions.add((x, y))
+
+- Using `range()` to get the index values for the `maze.height` and `maze.width`, which fixes the 2nd `if` condition
+- Using `not maze.is_wall(x, y)` in the first part of the `if` condition as a comparison is not needed since it returns a `boolean` regardless
+
+### Build 43 fail
+- Build 43 failed due to Docker Desktop not being open, so the docker stage could not be carried out
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+---
+
+Bottom Line To Make Viewing The MD Preview Easier
