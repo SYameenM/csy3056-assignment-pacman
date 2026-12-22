@@ -22,6 +22,10 @@ package_files = [file for file in (ROOT / 'pacman').rglob('*') if file.is_file()
 # Creating ZIP And dist/
 output_dir = ROOT / 'dist'
 output_dir.mkdir(exist_ok=True)
+
+# Removes Old ZIPs Left Over From Previous Builds
+for old_archive in output_dir.glob('pacman-*.zip'): old_archive.unlink()
+
 archive = output_dir / f'pacman-{APP_VERSION}.zip'
 
 with ZipFile(archive, 'w', ZIP_DEFLATED) as zip_file:
