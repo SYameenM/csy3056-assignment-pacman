@@ -393,7 +393,7 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 ## 115 - 119: `feature/pellets` Build Fails:
 - Jenkins Build 42 failed due to `Unit Tests` stage failing when `pellets.py` and `test_pellets.py` were created
 
-### 3 bugs were found and fixed:
+### 3 Bugs Were Found And Fixed:
 
 **Stepping Into Tuple Attributes Rather Than Accessing Tuple Index:**
 - Pytest spotted this issue with the error message:
@@ -452,8 +452,11 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
         script returned exit code 1
 
 - After finishing off `feature/pellets`, the `APP_VERSION` IN `app_version.py` was changed from `1.0.0` to `2.0.0`
-    - For every push made, this should be incremented, which is a lesson learnt as this issue was not identified until updating the app version at this point
-- Despite having the new app version, it still found `pacman-1.0.0/zip`, which is version `1.0.0` which does not include pellets.py
+    - The version should be incremented once per merged PR (feature = 1st number, fix = middle number)
+    - Considered incrementing `APP_VERSION` per push and per commit too, but Jenkins only builds the latest commit in a push, so most versions would never have a ZIP
+    - Pushes and commits are already tracked by the build number and commit in `build-info.txt`
+    - **Lesson Learnt Here:** this issue stayed hidden until the version was changed for the first time, as every ZIP had the same name before that
+- Despite having the new app version, it still found `pacman-1.0.0/zip`, which is version `1.0.0` which does not include `pellets.py`
 - It was initially the case that the ZIP files would overwrite the old ZIP due to the same version name being used, as this was not updated often
 - `verify_release.py` checks every ZIP in `dist/`, hence why it checked for `1.0.0`, found no `pellets.py`, and failed
 
@@ -466,9 +469,95 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 - The old ZIP files are still safe, as they are all still available in the previous builds
 - This issue was not found until now due to the fact that the app version was never updated, now that features are being properly added onto the application, this was introduced now and the hidden issue was revealed
 
-Build 49 succeeded after making this fix
-Build 48 failed as the new branch was not pushed to Git and the branch specifier in Jenkins pointed to the branch that did not exist in GitHub
-Build 47 also failed as this was built in main without merging the new changes, hence why there is also a dip in the Test Result Trend in Jenkins
+**Build 49** succeeded after making this fix
+**Build 48** failed as the new branch was not pushed to Git and the branch specifier in Jenkins pointed to the branch that did not exist in GitHub
+**Build 47:**
+- Originally noted that Build 47 ran on `main` without the new changes, this was incorrect
+- The error said `pellets.py` was missing, and Jenkins only checks for it because of the updated `required` list from `feature/pellets`, so Build 47 must have had the merged code
+- The actual cause was the leftover `pacman-1.0.0.zip` in the Jenkins
+
+The dip in Test Result Trend came from **Build 46**, which ran on the older `main` (commit hash: `fd75076511a0408b3b26bb881e746fb27514ff03`) before the merge, so it had fewer tests
+
+---
+
+## 125 - 128: `feature/game` Build Fails:
+- Jenkins Build 52 and 53 failed due to `Unit Tests` stage failing when `game.py` and `test_game.py` were created
+- 3 bugs were present in `pacman/logic/game.py`:
+
+### 3 Bugs Were Found And Fixed:
+
+**Class Property Mismatch:**
+- The initialised names were mixed up, resulting in the wrong values being stored in the properties and objects that were made
+- Incorrect code:
+
+        def __init__(self, layout, start):
+            self.layout = Maze(layout)
+            self.player = Player(start[0], start[1], layout)
+            self.pellets = Pellets(layout, start)
+
+            self.score = 0
+            self.lives = STARTING_LIVES
+            self.state = PLAYING
+
+Fixed code:
+
+        def __init__(self, layout, start):
+            self.maze = Maze(layout)
+            self.player = Player(start[0], start[1], self.maze)
+            self.pellets = Pellets(self.maze, start)
+
+            self.score = 0
+            self.lives = STARTING_LIVES
+            self.state = PLAYING
+
+- `self.layout` was changed to `self.maze` to prevent confusion in entering the right arguments
+
+**Incorrect Life Loss Logic:**
+- The `lose_life(self)` function was incorrect as the initial `if` condition was wrong; this was assumed to stop when all lives were lost and the game state was already set to `LOSE` or `WIN`
+- Incorrect Code:
+
+        def lose_life(self):
+            if self.state == PLAYING: return # Cannot End Game When Playing
+
+            self.lives -= 1
+            logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+- Fixed Code:
+
+        def lose_life(self):
+            if self.state != PLAYING: return # Cannot Lose Lives When Game Is Finished
+
+            self.lives -= 1
+            logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+**Missing Game End Logic After Losing All Lives:**
+- `lose_life(self)` missed an important part of its logic which checked changed the game state to `LOSE` if there are 0 or less lives left
+- This was added below:
+
+        def lose_life(self):
+            if self.state != PLAYING: return # Cannot Lose Lives When Game Is Finished
+
+            self.lives -= 1
+            logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+            if self.lives <= 0:
+                self.state = LOSE
+                logger.info('LOSE: Player Lost')
+
+---
+
+## 130: Local Unit Test Fails On `test_game.py`:
+- Quick local tests were conducted when adding more unit tests in `test_game.py`
+- Errors identified:
+
+**Using `game.player.move()` Instead Of `game.move()`:**
+- `game.move()` had extra steps going on that used other objects, such as moving the player, eating pellets, adding score, checking game state
+- `game.player.move()` only changes the player's position, without checking for the pellets, `score`, game `state`, which caused bugs as a result due to `score` not adding up, which also never changed the game `state`
+
+**Missed Brackets On `remaining`:**
+- For some reason, the method `remaining()` always leaves out the brackets even though it should be there
+- This is a common occurance, where it is forgotten to add the brackets, and this issue is not present with any other method
+- Went from `game.pellets.remaining` to `game.pellets.remaining()`
 
 ---
 
