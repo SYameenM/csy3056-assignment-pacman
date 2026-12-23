@@ -1,6 +1,6 @@
 import logging
 from pacman.logic.maze import Maze
-from pacman.logic.pellets import Pellets, PELLET_POINTS
+from pacman.logic.pellets import Pellets
 from pacman.logic.player import Player
 
 logger = logging.getLogger(__name__)
