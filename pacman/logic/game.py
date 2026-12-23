@@ -14,9 +14,9 @@ LOSE =      'lose'
 class Game:
 
     def __init__(self, layout, start):
-        self.layout = Maze(layout)
-        self.player = Player(start[0], start[1], layout)
-        self.pellets = Pellets(layout, start)
+        self.maze = Maze(layout)
+        self.player = Player(start[0], start[1], self.maze)
+        self.pellets = Pellets(self.maze, start)
 
         self.score = 0
         self.lives = STARTING_LIVES
@@ -26,7 +26,7 @@ class Game:
         if self.state != PLAYING: return # Cannot Move When Game Win Or Lose
 
         self.player.move(direction)
-        score += self.pellets.eat(self.player.x, self.player.y)
+        self.score += self.pellets.eat(self.player.x, self.player.y)
 
         if self.pellets.remaining() <= 0:
             self.state = WIN
