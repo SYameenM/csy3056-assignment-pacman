@@ -393,7 +393,7 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 ## 115 - 119: `feature/pellets` Build Fails:
 - Jenkins Build 42 failed due to `Unit Tests` stage failing when `pellets.py` and `test_pellets.py` were created
 
-### 3 bugs were found and fixed:
+### 3 Bugs Were Found And Fixed:
 
 **Stepping Into Tuple Attributes Rather Than Accessing Tuple Index:**
 - Pytest spotted this issue with the error message:
@@ -477,6 +477,78 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 - The actual cause was the leftover `pacman-1.0.0.zip` in the Jenkins
 
 The dip in Test Result Trend came from **Build 46**, which ran on the older `main` (commit hash: `fd75076511a0408b3b26bb881e746fb27514ff03`) before the merge, so it had fewer tests
+
+---
+
+## 125 - 128: `feature/game` Build Fails:
+- Jenkins Build 52 and 53 failed due to `Unit Tests` stage failing when `game.py` and `test_game.py` were created
+- 3 bugs were present in `pacman/logic/game.py`:
+
+### 3 Bugs Were Found And Fixed:
+
+**Class Property Mismatch:**
+- The initialised names were mixed up, resulting in the wrong values being stored in the properties and objects that were made
+- Incorrect code:
+
+        def __init__(self, layout, start):
+            self.layout = Maze(layout)
+            self.player = Player(start[0], start[1], layout)
+            self.pellets = Pellets(layout, start)
+
+            self.score = 0
+            self.lives = STARTING_LIVES
+            self.state = PLAYING
+
+Fixed code:
+
+        def __init__(self, layout, start):
+            self.maze = Maze(layout)
+            self.player = Player(start[0], start[1], self.maze)
+            self.pellets = Pellets(self.maze, start)
+
+            self.score = 0
+            self.lives = STARTING_LIVES
+            self.state = PLAYING
+
+- `self.layout` was changed to `self.maze` to prevent confusion in entering the right arguments
+
+**Incorrect Life Loss Logic:**
+- The `lose_life(self)` function was incorrect as the initial `if` condition was wrong; this was assumed to stop when all lives were lost and the game state was already set to `LOSE` or `WIN`
+- Incorrect Code:
+
+        def lose_life(self):
+            if self.state == PLAYING: return # Cannot End Game When Playing
+
+            self.lives -= 1
+            logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+- Fixed Code:
+
+        def lose_life(self):
+            if self.state != PLAYING: return # Cannot Lose Lives When Game Is Finished
+
+            self.lives -= 1
+            logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+**Missing Game End Logic After Losing All Lives:**
+- `lose_life(self)` missed an important part of its logic which checked changed the game state to `LOSE` if there are 0 or less lives left
+- This was added below:
+
+        def lose_life(self):
+            if self.state != PLAYING: return # Cannot Lose Lives When Game Is Finished
+
+            self.lives -= 1
+            logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+            if self.lives <= 0:
+                self.state = LOSE
+                logger.info('LOSE: Player Lost')
+
+---
+
+
+
+
 
 ---
 
