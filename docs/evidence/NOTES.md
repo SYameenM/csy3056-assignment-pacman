@@ -456,7 +456,7 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
     - Considered incrementing `APP_VERSION` per push and per commit too, but Jenkins only builds the latest commit in a push, so most versions would never have a ZIP
     - Pushes and commits are already tracked by the build number and commit in `build-info.txt`
     - **Lesson Learnt Here:** this issue stayed hidden until the version was changed for the first time, as every ZIP had the same name before that
-- Despite having the new app version, it still found `pacman-1.0.0/zip`, which is version `1.0.0` which does not include pellets.py
+- Despite having the new app version, it still found `pacman-1.0.0/zip`, which is version `1.0.0` which does not include `pellets.py`
 - It was initially the case that the ZIP files would overwrite the old ZIP due to the same version name being used, as this was not updated often
 - `verify_release.py` checks every ZIP in `dist/`, hence why it checked for `1.0.0`, found no `pellets.py`, and failed
 
