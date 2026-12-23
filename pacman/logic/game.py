@@ -33,8 +33,12 @@ class Game:
             logger.info('WIN: Player Won')
 
     def lose_life(self):
-        if self.state == PLAYING: return # Cannot End Game When Playing
+        if self.state != PLAYING: return # Cannot Lose Lives When Game Is Finished
 
         self.lives -= 1
         logger.info('LOST LIFE: Player Lost Life, Lives Remaining: %s', self.lives)
+
+        if self.lives <= 0:
+            self.state = LOSE
+            logger.info('LOSE: Player Lost')
 
