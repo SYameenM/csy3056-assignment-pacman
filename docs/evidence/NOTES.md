@@ -546,9 +546,18 @@ Fixed code:
 
 ---
 
+## 130: Local Unit Test Fails On `test_game.py`:
+- Quick local tests were conducted when adding more unit tests in `test_game.py`
+- Errors identified:
 
+**Using `game.player.move()` Instead Of `game.move()`:**
+- `game.move()` had extra steps going on that used other objects, such as moving the player, eating pellets, adding score, checking game state
+- `game.player.move()` only changes the player's position, without checking for the pellets, `score`, game `state`, which caused bugs as a result due to `score` not adding up, which also never changed the game `state`
 
-
+**Missed Brackets On `remaining`:**
+- For some reason, the method `remaining()` always leaves out the brackets even though it should be there
+- This is a common occurance, where it is forgotten to add the brackets, and this issue is not present with any other method
+- Went from `game.pellets.remaining` to `game.pellets.remaining()`
 
 ---
 
