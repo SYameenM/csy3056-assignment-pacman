@@ -3,14 +3,6 @@ from pacman.logic.maze import Maze
 from pacman.logic.player import Player
 from pacman.logic.pellets import Pellets, PELLET_POINTS
 
-'''
-
-Integration (new file: player + maze + pellets + score)
-
-- Walking into a wall doesn't change the score
-
-'''
-
 VALID_LAYOUT = [ # Test Layout
     '#######',
     '#.#...#',
