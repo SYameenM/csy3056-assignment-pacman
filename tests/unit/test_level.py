@@ -40,3 +40,7 @@ def test_unreachable_pellets_are_detected():
 
     assert unreachable != set() # Not An Empty Set
     assert unreachable == {(3, 3), (4, 2)} # Pellets That Cannot Be Reached
+
+def test_start_tile_is_not_wall():
+    maze = Maze(LEVEL_1)
+    assert maze.is_wall(LEVEL_1_START[0], LEVEL_1_START[1]) is False
