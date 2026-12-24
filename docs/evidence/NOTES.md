@@ -474,7 +474,7 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 **Build 47:**
 - Originally noted that Build 47 ran on `main` without the new changes, this was incorrect
 - The error said `pellets.py` was missing, and Jenkins only checks for it because of the updated `required` list from `feature/pellets`, so Build 47 must have had the merged code
-- The actual cause was the leftover `pacman-1.0.0.zip` in the Jenkins
+- The actual cause was the leftover `pacman-1.0.0.zip` in the Jenkins workspace
 
 The dip in Test Result Trend came from **Build 46**, which ran on the older `main` (commit hash: `fd75076511a0408b3b26bb881e746fb27514ff03`) before the merge, so it had fewer tests
 
@@ -558,6 +558,39 @@ Fixed code:
 - For some reason, the method `remaining()` always leaves out the brackets even though it should be there
 - This is a common occurance, where it is forgotten to add the brackets, and this issue is not present with any other method
 - Went from `game.pellets.remaining` to `game.pellets.remaining()`
+
+---
+
+## Missing Jenkins Builds 56 And 57
+- Switched the Branch Specifier back to `*/main` before merging the `feature/game` PR
+- Polling then built `main` twice without the new changes, as they were still on the feature branch
+- Both builds were deleted to tidy up the history, which left a gap in the build numbers
+
+**Lessons Learnt:**
+- Merge the PR first, then switch the Branch Specifier back to `*/main`
+- Leave unwanted builds in Jenkins and explain them in the notes, since deleting them removes the traceability (logs, commit and archived ZIP)
+
+---
+
+## 141: Local Integration Test Fail On `test_renderer_game.py`:
+- Test `test_player_between_2_tiles` failed as `surface.get_at()` only accepts whole numbers:
+
+            def test_player_between_2_tiles():
+                game = Game(LEVEL_1, LEVEL_1_START)
+                game.move('right')
+                surface = pygame.Surface(window_size(game.maze))
+                draw_game(surface, game, LEVEL_1_START, 0.5)
+        >       assert surface.get_at(tile_centre(1.5, 1)) == pygame.Color(YELLOW)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        E       TypeError: 'float' object cannot be interpreted as an integer
+
+- `tile_centre(1.5, 1)` worked and returned the correct position, but as a float: `(80.0, 60)`
+- `get_at()` reads the colour of a single pixel, so it needs whole numbers, even though `80.0` is the same value as `80`
+- Fixed by using the exact pixel position in the assertion:
+
+        assert surface.get_at((80, 60)) == pygame.Color(YELLOW) # Halfway Between (60, 60) - (100, 60)
+
+- This also makes the test stronger, as the expected position no longer relies on `tile_centre()`, which is part of the code being tested
 
 ---
 

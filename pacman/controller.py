@@ -1,0 +1,70 @@
+import logging
+import pygame
+from pacman.logic.game import Game
+from pacman.logic.level import LEVEL_1, LEVEL_1_START
+from pacman.logic.player import DIRECTIONS
+from pacman.ui.renderer import draw_game, window_size
+
+MOVE_DELAY = 5 # Frames Between Each Move, Lower = Faster
+FPS = 60
+
+KEYS = {
+    pygame.K_UP:    'up',
+    pygame.K_DOWN:  'down',
+    pygame.K_LEFT:  'left',
+    pygame.K_RIGHT: 'right',
+}
+
+def can_move(game, direction):
+    if direction == None: return False # No Key Pressed
+
+    dx, dy = DIRECTIONS[direction]
+    new_x, new_y = dx + game.player.x, dy + game.player.y
+
+    return not game.maze.is_wall(new_x, new_y)
+    
+def choose_direction(game, held):
+    for direction in reversed(held): # Newest Key Press First
+        if can_move(game, direction): return direction
+        
+    return None # Nothing Held, Or Blocked
+
+def main():
+
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s %(message)s')
+    pygame.init()
+
+    game = Game(LEVEL_1, LEVEL_1_START)
+    screen = pygame.display.set_mode(window_size(game.maze))
+    pygame.display.set_caption('Pac-Man')
+    clock = pygame.time.Clock()
+    held = [] # Held Key Inputs
+    frames = 0
+    old = LEVEL_1_START # Old Player Position
+
+    running = True
+    while running:
+        for event in pygame.event.get(): # Everything Event That Happened On Last Frame
+            if event.type == pygame.QUIT: running = False # Click X To Close Window And End Application
+
+            # Key Presses
+            elif event.type == pygame.KEYDOWN and event.key in KEYS: held.append(KEYS[event.key])
+            elif event.type == pygame.KEYUP and event.key in KEYS and KEYS[event.key] in held: held.remove(KEYS[event.key])
+
+        frames += 1
+        if frames >= MOVE_DELAY:
+            direction = choose_direction(game, held)
+            if direction is not None:
+                frames = 0
+                old = (game.player.x, game.player.y)
+                game.move(direction)
+
+        progress = min(frames / MOVE_DELAY, 1) # 0 = Old Tile, 1 = New Tile
+        draw_game(screen, game, old, progress)
+        pygame.display.flip() # Display What Was Just Drawn On Screen
+        clock.tick(FPS) # 60 Frames Per Second
+
+    pygame.quit()
+
+if __name__ == '__main__':
+    main()
