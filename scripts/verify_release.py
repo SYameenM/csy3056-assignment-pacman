@@ -14,6 +14,7 @@ required = { # List Of Required Files Needed In All Archived ZIPs
     'pacman-release/app_version.py',
 
     'pacman-release/pacman/__init__.py',
+    'pacman-release/pacman/controller.py',
 
     'pacman-release/pacman/logic/__init__.py',
     'pacman-release/pacman/logic/game.py',
@@ -23,6 +24,7 @@ required = { # List Of Required Files Needed In All Archived ZIPs
     'pacman-release/pacman/logic/player.py',
     
     'pacman-release/pacman/ui/__init__.py',
+    'pacman-release/pacman/ui/renderer.py',
 }
 
 # Matches All Archived Files With Required Files, Flags Missing Or Excluded Files
