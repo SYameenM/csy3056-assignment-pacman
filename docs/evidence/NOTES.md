@@ -474,7 +474,7 @@ Importing `subprocess` is also flagged (`B404`, `Low`) but hidden by `-ll`
 **Build 47:**
 - Originally noted that Build 47 ran on `main` without the new changes, this was incorrect
 - The error said `pellets.py` was missing, and Jenkins only checks for it because of the updated `required` list from `feature/pellets`, so Build 47 must have had the merged code
-- The actual cause was the leftover `pacman-1.0.0.zip` in the Jenkins
+- The actual cause was the leftover `pacman-1.0.0.zip` in the Jenkins workspace
 
 The dip in Test Result Trend came from **Build 46**, which ran on the older `main` (commit hash: `fd75076511a0408b3b26bb881e746fb27514ff03`) before the merge, so it had fewer tests
 
@@ -558,6 +558,17 @@ Fixed code:
 - For some reason, the method `remaining()` always leaves out the brackets even though it should be there
 - This is a common occurance, where it is forgotten to add the brackets, and this issue is not present with any other method
 - Went from `game.pellets.remaining` to `game.pellets.remaining()`
+
+---
+
+## Missing Jenkins Builds 56 And 57
+- Switched the Branch Specifier back to `*/main` before merging the `feature/game` PR
+- Polling then built `main` twice without the new changes, as they were still on the feature branch
+- Both builds were deleted to tidy up the history, which left a gap in the build numbers
+
+**Lessons Learnt:**
+- Merge the PR first, then switch the Branch Specifier back to `*/main`
+- Leave unwanted builds in Jenkins and explain them in the notes, since deleting them removes the traceability (logs, commit and archived ZIP)
 
 ---
 
