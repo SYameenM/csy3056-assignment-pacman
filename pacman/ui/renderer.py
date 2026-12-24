@@ -21,10 +21,16 @@ def draw_maze(surface, maze):
 def draw_pellets(surface, pellets): 
     for x, y in pellets.positions: pygame.draw.circle(surface, WHITE, tile_centre(x, y), 4)
 
-def draw_player(surface, player): pygame.draw.circle(surface, YELLOW, tile_centre(player.x, player.y), 16)
+def draw_player(surface, player, old, progress): 
+    old_x, old_y = tile_centre(old[0], old[1])
+    new_x, new_y = tile_centre(player.x, player.y)
+
+    x = old_x + (new_x - old_x) * progress
+    y = old_y + (new_y - old_y) * progress
+    pygame.draw.circle(surface, YELLOW, (x, y), 16)
     
-def draw_game(surface, game):
+def draw_game(surface, game, old, progress):
     surface.fill(BLACK)
     draw_maze(surface, game.maze)
     draw_pellets(surface, game.pellets)
-    draw_player(surface, game.player)
+    draw_player(surface, game.player, old, progress)
