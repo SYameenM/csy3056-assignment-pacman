@@ -1,0 +1,31 @@
+import pytest
+import pygame
+from pacman.logic.game import Game
+from pacman.logic.level import LEVEL_1, LEVEL_1_START
+from pacman.ui.renderer import BLUE, YELLOW, WHITE, BLACK, draw_game, tile_centre, window_size
+
+@pytest.mark.parametrize('location, expected', [
+    ((0, 0), BLUE), # Wall
+    ((LEVEL_1_START[0], LEVEL_1_START[1]), YELLOW), # Player
+    ((2, 1), WHITE), # Pellet
+])
+def test_surface_is_drawn_in_the_right_place(location, expected):
+    game = Game(LEVEL_1, LEVEL_1_START)
+    surface = pygame.Surface(window_size(game.maze))
+    draw_game(surface, game, LEVEL_1_START, 1)
+    assert surface.get_at(tile_centre(location[0], location[1])) == pygame.Color(expected)
+
+def test_start_tile_is_black_after_player_moves_right():
+    game = Game(LEVEL_1, LEVEL_1_START)
+    game.move('right')
+    surface = pygame.Surface(window_size(game.maze))
+    draw_game(surface, game, LEVEL_1_START, 1)
+    assert surface.get_at(tile_centre(LEVEL_1_START[0], LEVEL_1_START[1])) == pygame.Color(BLACK)
+    assert surface.get_at(tile_centre(2, 1)) == pygame.Color(YELLOW)
+
+def test_player_between_2_tiles():
+    game = Game(LEVEL_1, LEVEL_1_START)
+    game.move('right')
+    surface = pygame.Surface(window_size(game.maze))
+    draw_game(surface, game, LEVEL_1_START, 0.5)
+    assert surface.get_at((80, 60)) == pygame.Color(YELLOW) # Halfway Between (60, 60) - (100, 60)
