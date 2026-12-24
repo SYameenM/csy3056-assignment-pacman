@@ -572,6 +572,28 @@ Fixed code:
 
 ---
 
+## 141: Local Integration Test Fail On `test_renderer_game.py`:
+- Test `test_player_between_2_tiles` failed as `surface.get_at()` only accepts whole numbers:
+
+            def test_player_between_2_tiles():
+                game = Game(LEVEL_1, LEVEL_1_START)
+                game.move('right')
+                surface = pygame.Surface(window_size(game.maze))
+                draw_game(surface, game, LEVEL_1_START, 0.5)
+        >       assert surface.get_at(tile_centre(1.5, 1)) == pygame.Color(YELLOW)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        E       TypeError: 'float' object cannot be interpreted as an integer
+
+- `tile_centre(1.5, 1)` worked and returned the correct position, but as a float: `(80.0, 60)`
+- `get_at()` reads the colour of a single pixel, so it needs whole numbers, even though `80.0` is the same value as `80`
+- Fixed by using the exact pixel position in the assertion:
+
+        assert surface.get_at((80, 60)) == pygame.Color(YELLOW) # Halfway Between (60, 60) - (100, 60)
+
+- This also makes the test stronger, as the expected position no longer relies on `tile_centre()`, which is part of the code being tested
+
+---
+
 
 
 
