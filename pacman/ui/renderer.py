@@ -1,4 +1,8 @@
 import pygame
+from pacman.logic.game import WIN, LOSE
+
+pygame.font.init()
+FONT = pygame.font.Font(None, 32) # Default Pygame Font
 
 TILE_SIZE = 40      # Pixels per tile
 HUD_HEIGHT = 50     # Space under the maze for score + lives
@@ -34,3 +38,18 @@ def draw_game(surface, game, old, progress):
     draw_maze(surface, game.maze)
     draw_pellets(surface, game.pellets)
     draw_player(surface, game.player, old, progress)
+    draw_hud(surface, game)
+
+def draw_text(surface, text, centre):
+    image = FONT.render(text, True, WHITE) 
+    surface.blit(image, image.get_rect(center=centre)) # Centers Text
+
+def draw_hud(surface, game):
+    width, height = window_size(game.maze)
+    y = height - HUD_HEIGHT // 2 # Center Of HUD_HEIGHT
+
+    draw_text(surface, f'Score: {game.score}', (80, y))
+    draw_text(surface, f'Lives: {game.lives}', (width - 80, y))
+
+    if game.state == WIN: draw_text(surface, 'YOU WIN!', (width // 2, y))
+    if game.state == LOSE: draw_text(surface, 'GAME OVER', (width // 2, y))
