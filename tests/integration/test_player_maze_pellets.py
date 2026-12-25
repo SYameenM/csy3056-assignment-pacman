@@ -1,4 +1,3 @@
-import pytest
 from pacman.logic.maze import Maze
 from pacman.logic.player import Player
 from pacman.logic.pellets import Pellets, PELLET_POINTS
