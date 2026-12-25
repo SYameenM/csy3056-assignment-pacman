@@ -594,6 +594,11 @@ Fixed code:
 
 ---
 
+## 144: Jenkins Build 69 Fail:
+- Build 69 failed due to Docker Desktop not being open, so the docker stage could not be carried out, similar to built 43 fail in *115 - 119: `feature/pellets` Build Fails*
+
+---
+
 
 
 
