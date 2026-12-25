@@ -1,4 +1,4 @@
-from pacman.logic.level import LEVEL_1, LEVEL_1_START
+from pacman.logic.level import LEVEL_1, LEVEL_1_START, LEVEL_1_GHOST_STARTS
 from pacman.logic.maze import Maze
 from pacman.logic.pellets import Pellets
 from pacman.logic.player import DIRECTIONS
@@ -37,3 +37,11 @@ def test_unreachable_pellets_are_detected():
 def test_start_tile_is_not_wall():
     maze = Maze(LEVEL_1)
     assert maze.is_wall(LEVEL_1_START[0], LEVEL_1_START[1]) is False
+
+def test_ghosts_start_on_path_away_from_player():
+    maze = Maze(LEVEL_1)
+
+    for x, y in (LEVEL_1_GHOST_STARTS):
+        assert not maze.is_wall(x, y) # Starts On A Path
+        assert (x, y) != LEVEL_1_START # Does not Start On The Player
+        
