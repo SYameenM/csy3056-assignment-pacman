@@ -1,17 +1,6 @@
 from pacman.logic.game import Game, STARTING_LIVES, PLAYING, WIN, LOSE, INVINCIBILITY_STEPS
 from pacman.logic.pellets import PELLET_POINTS
-
-SMALL_LAYOUT = [
-    '#####',
-    '#...#',
-    '#####'
-]
-
-IMPOSSIBLE_LAYOUT = [
-    '#####',
-    '#.#.#',
-    '#####'
-]
+from tests.layouts import SMALL_LAYOUT, SEALED_LAYOUT
 
 def test_ghost_hit_keeps_score_and_pellets():
     game = Game(SMALL_LAYOUT, (1, 1), [(3, 1)])
@@ -37,7 +26,7 @@ def test_player_win_after_ghost_hit():
     assert (game.player.x, game.player.y) == (3, 1)
 
 def test_player_lose_from_ghosts_only():
-    game = Game(IMPOSSIBLE_LAYOUT, (1, 1), [(1, 1)])
+    game = Game(SEALED_LAYOUT, (1, 1), [(1, 1)])
     steps_to_lose = 1 + (STARTING_LIVES - 1) * INVINCIBILITY_STEPS # First Hit Is Instant, Rest Wait For Invincibility
 
     for _ in range(steps_to_lose - 1): game.move_ghosts()

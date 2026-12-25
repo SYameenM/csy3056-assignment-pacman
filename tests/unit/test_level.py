@@ -2,14 +2,7 @@ from pacman.logic.level import LEVEL_1, LEVEL_1_START
 from pacman.logic.maze import Maze
 from pacman.logic.pellets import Pellets
 from pacman.logic.player import DIRECTIONS
-
-IMPOSSIBLE_LAYOUT = [ # Pellets At (3, 3), (4, 2) Cannot Be Reached
-    '######',
-    '#...##',
-    '#.##.#',
-    '#.#.##',
-    '######',
-]
+from tests.layouts import IMPOSSIBLE_LAYOUT
 
 def reachable_tiles(maze, start): # Helper Function, Loops Through Maze Layout To Return Reachable Tiles
     reached = {start}

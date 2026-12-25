@@ -3,20 +3,7 @@ import pytest
 from pacman.logic.ghost import Ghost
 from pacman.logic.level import LEVEL_1
 from pacman.logic.maze import Maze
-
-SMALL_LAYOUT = [
-    '#####',
-    '#...#',
-    '#####'
-]
-
-IMPOSSIBLE_LAYOUT = [
-    '######',
-    '#...##',
-    '#.##.#',
-    '#.#.##',
-    '######',
-]
+from tests.layouts import SMALL_LAYOUT, IMPOSSIBLE_LAYOUT
 
 # Normal Test
 

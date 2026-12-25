@@ -1,13 +1,6 @@
 import pytest
 from pacman.logic.maze import Maze
-
-VALID_LAYOUT = [ # Test Layout
-    '#######',
-    '#.#...#',
-    '#.#.#.#',
-    '#.....#',
-    '#######'
-]
+from tests.layouts import VALID_LAYOUT
 
 # Normal Test
 
@@ -22,7 +15,7 @@ def test_tile_is_wall():
 def test_maze_size_matches_layout():
     maze = Maze(VALID_LAYOUT)
     assert maze.width == 7
-    assert maze.height == 5
+    assert maze.height == 6
 
  # Boundary Test
 
@@ -46,19 +39,19 @@ def test_off_grid_counts_as_wall():
     (7, 1, False),
     (7, -1, False),
     # Bottom Left
+    (0, 5, True),
     (0, 4, True),
-    (0, 3, True),
-    (1, 4, True),
-    (1, 5, False),
-    (-1, 4, False),
+    (1, 5, True),
+    (1, 6, False),
     (-1, 5, False),
+    (-1, 6, False),
     # Bottom Right
+    (6, 5, True),
     (6, 4, True),
-    (6, 3, True),
-    (5, 4, True),
-    (6, 5, False),
-    (7, 4, False),
+    (5, 5, True),
+    (6, 6, False),
     (7, 5, False),
+    (7, 6, False),
 ])
 def test_maze_in_bounds(x, y, expected):
     maze = Maze(VALID_LAYOUT)

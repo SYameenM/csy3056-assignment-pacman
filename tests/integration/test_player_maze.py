@@ -1,14 +1,6 @@
 from pacman.logic.maze import Maze
 from pacman.logic.player import Player
-
-VALID_LAYOUT = [ # Test Layout
-    '#######',
-    '#.#...#',
-    '#.#.#.#',
-    '#.....#',
-    '#.....#',
-    '#######'
-]
+from tests.layouts import VALID_LAYOUT
 
 def test_player_moves_multiple_spaces():
     maze = Maze(VALID_LAYOUT)

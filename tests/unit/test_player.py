@@ -1,15 +1,7 @@
 import pytest
 from pacman.logic.maze import Maze
 from pacman.logic.player import Player
-
-VALID_LAYOUT = [ # Test Layout
-    '#######',
-    '#.#...#',
-    '#.#.#.#',
-    '#.....#',
-    '#.....#',
-    '#######'
-]
+from tests.layouts import VALID_LAYOUT
 
 # Normal Test
 

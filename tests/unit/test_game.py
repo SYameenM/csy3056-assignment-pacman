@@ -1,18 +1,7 @@
 import pytest
 from pacman.logic.game import Game, STARTING_LIVES, PLAYING, WIN, LOSE, INVINCIBILITY_STEPS
 from pacman.logic.pellets import PELLET_POINTS
-
-SMALL_LAYOUT = [
-    '#####',
-    '#...#',
-    '#####'
-]
-
-IMPOSSIBLE_LAYOUT = [
-    '#####',
-    '#.#.#',
-    '#####'
-]
+from tests.layouts import SMALL_LAYOUT, SEALED_LAYOUT
 
 # Normal Test
 
@@ -70,7 +59,7 @@ def test_one_life_left_still_playing_state():
     assert game.state == PLAYING
 
 def test_invincibility_stops_second_hit_until_it_runs_out():
-    game = Game(IMPOSSIBLE_LAYOUT, (1, 1), [(1, 1)]) # Player And Ghost Start On Same Tile
+    game = Game(SEALED_LAYOUT, (1, 1), [(1, 1)]) # Player And Ghost Start On Same Tile
     game.move_ghosts() # First Hit
     for _ in range(INVINCIBILITY_STEPS - 1): game.move_ghosts()
     assert game.lives == STARTING_LIVES - 1 # Still Invincible
@@ -78,7 +67,7 @@ def test_invincibility_stops_second_hit_until_it_runs_out():
     assert game.lives == STARTING_LIVES - 2 # Ran Out Of Invincibility, Hit Again
 
 def test_2_ghosts_on_player_loses_1_life():
-    game = Game(IMPOSSIBLE_LAYOUT, (1, 1), [(1, 1), (1, 1)]) # 2 Ghosts And Player Start On Same Tile
+    game = Game(SEALED_LAYOUT, (1, 1), [(1, 1), (1, 1)]) # 2 Ghosts And Player Start On Same Tile
     game.move_ghosts()
     assert game.lives == STARTING_LIVES - 1
 

@@ -1,14 +1,6 @@
 from pacman.logic.game import Game, STARTING_LIVES, PLAYING, WIN, LOSE
 from pacman.logic.pellets import PELLET_POINTS
-
-VALID_LAYOUT = [ # Test Layout
-    '#######',
-    '#.#...#',
-    '#.#.#.#',
-    '#.....#',
-    '#.....#',
-    '#######'
-]
+from tests.layouts import VALID_LAYOUT
 
 # Split Maze Route To Allow Events To Happen Between Gameplay Loop
 
