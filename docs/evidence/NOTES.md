@@ -599,6 +599,28 @@ Fixed code:
 
 ---
 
+## 146: Local Unit Test Fails On `test_game.py`:
+- Adding ghost functionality in `game.py` and adding tests in `test_game.py` caused errors:
+
+        AttributeError: 'tuple' object has no attribute 'move'
+        AttributeError: 'tuple' object has no attribute 'x'
+
+- The cause of this came from initialising all the ghosts in `Game` class, as 1 line caused 6 failures:
+
+        def __init__(self, layout, start, ghost_starts=()):
+            ...
+
+            for x, y in ghost_starts: self.ghosts.append((x, y)) <-- (x, y) is the issue
+            ...
+- This was identified as a tuple, when it should have created `Ghost` objects with the start location (in `x` and `y`), along with the maze it is tied with
+- Fix:
+
+            for x, y in ghost_starts: self.ghosts.append(Ghost(x, y, self.maze))
+
+- A test fail was also present for `test_invincibility_stops_second_hit_until_it_runs_out` and `test_2_ghosts_on_player_loses_1_life`, as the layout given for them would have caused the tests to pass / fail for the wrong reasons
+- This was fixed by switching to an impossible maze layout where the player and ghosts are stuck in the same tile
+
+---
 
 
 
