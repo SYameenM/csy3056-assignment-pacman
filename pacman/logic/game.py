@@ -7,7 +7,7 @@ from pacman.logic.ghost import Ghost
 logger = logging.getLogger(__name__)
 
 STARTING_LIVES = 3
-INVINCIBILITY_STEPS = 10 # Ghost Steps The player Is Safe For After Getting Hit
+INVINCIBILITY_STEPS = 6 # Ghost Steps The player Is Safe For After Getting Hit
 
 PLAYING =   'playing'
 WIN =       'win'

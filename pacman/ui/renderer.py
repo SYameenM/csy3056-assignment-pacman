@@ -11,6 +11,8 @@ BLACK = '#000000'
 BLUE = '#0000ff'
 WHITE = '#ffffff'
 YELLOW = '#ffff00'
+DARK_YELLOW = "#888800"
+RED = "#ff0000"
 
 def window_size(maze): return (maze.width * TILE_SIZE, maze.height * TILE_SIZE + HUD_HEIGHT)
 
@@ -25,19 +27,30 @@ def draw_maze(surface, maze):
 def draw_pellets(surface, pellets): 
     for x, y in pellets.positions: pygame.draw.circle(surface, WHITE, tile_centre(x, y), 4)
 
-def draw_player(surface, player, old, progress): 
+def slide(old, new, progress): # Position Part-Way Between 2 Tiles
     old_x, old_y = tile_centre(old[0], old[1])
-    new_x, new_y = tile_centre(player.x, player.y)
+    new_x, new_y = tile_centre(new[0], new[1])
 
     x = old_x + (new_x - old_x) * progress
     y = old_y + (new_y - old_y) * progress
-    pygame.draw.circle(surface, YELLOW, (x, y), 16)
-    
-def draw_game(surface, game, old, progress):
+    return (x, y)
+
+def draw_player(surface, game, old, progress):
+    colour = DARK_YELLOW if game.invincible > 0 else YELLOW # Shows When You're Safe
+    x, y = slide(old, (game.player.x, game.player.y), progress)
+    pygame.draw.circle(surface, colour, (x, y), 16)
+
+def draw_ghosts(surface, ghosts, progress):
+    for ghost in ghosts:
+        x, y = slide(ghost.old, (ghost.x, ghost.y), progress)
+        pygame.draw.circle(surface, RED, (x, y), 16)
+
+def draw_game(surface, game, old, progress, ghost_progress=1):
     surface.fill(BLACK)
     draw_maze(surface, game.maze)
     draw_pellets(surface, game.pellets)
-    draw_player(surface, game.player, old, progress)
+    draw_player(surface, game, old, progress)
+    draw_ghosts(surface, game.ghosts, ghost_progress)
     draw_hud(surface, game)
 
 def draw_text(surface, text, centre):

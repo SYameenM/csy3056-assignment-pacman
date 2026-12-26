@@ -22,6 +22,7 @@ class Ghost:
         self.y = y
         self.maze = maze
         self.direction = None # Randomised Movement
+        self.old = (x, y)
 
     def open_directions(self): # Lists Open Directions Available
         options = []
@@ -35,6 +36,8 @@ class Ghost:
         return options
 
     def move(self):
+        self.old = (self.x, self.y)
+
         options = self.open_directions()
         if not options: return # Stuck, Boxed In
 
