@@ -1,7 +1,7 @@
 import logging
 import pygame
-from pacman.logic.game import Game, PLAYING
-from pacman.logic.level import LEVEL_1, LEVEL_1_START, LEVEL_1_GHOST_STARTS
+from pacman.logic.game import PLAYING
+from pacman.logic.level_manager import LevelManager
 from pacman.logic.player import DIRECTIONS
 from pacman.ui.renderer import draw_game, window_size
 
@@ -35,21 +35,29 @@ def main():
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s %(message)s')
     pygame.init()
 
-    game = Game(LEVEL_1, LEVEL_1_START, LEVEL_1_GHOST_STARTS)
+    manager = LevelManager()
+    game = manager.game
     screen = pygame.display.set_mode(window_size(game.maze))
     pygame.display.set_caption('Pac-Man')
     clock = pygame.time.Clock()
     held = [] # Held Key Inputs
     frames = 0
     ghost_frames = 0
-    old = LEVEL_1_START # Old Player Position
+    old = (game.player.x, game.player.y) # Old Player Position
 
     running = True
     while running:
         for event in pygame.event.get(): # Everything Event That Happened On Last Frame
-            if event.type == pygame.QUIT: running = False # Click X To Close Window And End Application
+            if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE): running = False # Click X Or Backspace To Close Window And End Application
 
             # Key Presses
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN and game.state != PLAYING: # Press Enter To Continue After Game Ends
+                manager.advance()
+                game = manager.game
+                old = (game.player.x, game.player.y)
+                frames = 0
+                ghost_frames = 0
+
             elif event.type == pygame.KEYDOWN and event.key in KEYS: held.append(KEYS[event.key])
             elif event.type == pygame.KEYUP and event.key in KEYS and KEYS[event.key] in held: held.remove(KEYS[event.key])
 
@@ -66,10 +74,9 @@ def main():
             ghost_frames = 0
             game.move_ghosts()
 
-
         progress = min(frames / MOVE_DELAY, 1) # 0 = Old Tile, 1 = New Tile
         ghost_progress = min(ghost_frames / GHOST_DELAY, 1)
-        draw_game(screen, game, old, progress, ghost_progress)
+        draw_game(screen, game, old, progress, ghost_progress, manager.level)
         pygame.display.flip() # Display What Was Just Drawn On Screen
         clock.tick(FPS) # 60 Frames Per Second
 
