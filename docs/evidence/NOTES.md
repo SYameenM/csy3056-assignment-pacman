@@ -656,7 +656,7 @@ Fixed code:
         def advance(self):
             if self.game.state == WIN:
                 ...
-                self.game = self.start_level(level, score, lives) <-- self.game is the issue
+                self.game = self.start_level(level) <-- self.game is the issue
 
 - `start_level()` already sets `self.game` itself and does not return anything, so it gives back `None`, which then replaced the new game
 - Fix:
@@ -678,37 +678,3 @@ Fixed code:
 `test_using_advance_while_playing_changes_nothing` passed, but did not prove much, as it checked for level 1, 0 score and 3 lives, which is also what a full reset gives. Changed to use different values, so an accidental reset would now fail the test
 
 **Lesson Learnt:** 1 error can hide others, so fix 1 at a time and run the tests again after each fix
-
----
-
----
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
----
-
-Bottom Line To Make Viewing The MD Preview Easier
