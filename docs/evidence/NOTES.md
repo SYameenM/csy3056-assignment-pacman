@@ -643,7 +643,43 @@ Fixed code:
 
 ---
 
+## 150 - 151: Jenkins Build 79 Fail In `feature/levels`:
 
+- Build 79 failed on the Unit Tests stage, with 3 failed tests in `test_level_manager.py`, all with the same type of error:
+
+        AttributeError: 'NoneType' object has no attribute 'state'
+        AttributeError: 'NoneType' object has no attribute 'score'
+        AttributeError: 'NoneType' object has no attribute 'maze'
+
+- The cause was 1 line in `advance()`, which moves the player to the next level:
+
+        def advance(self):
+            if self.game.state == WIN:
+                ...
+                self.game = self.start_level(level, score, lives) <-- self.game is the issue
+
+- `start_level()` already sets `self.game` itself and does not return anything, so it gives back `None`, which then replaced the new game
+- Fix:
+
+        self.start_level(level)
+
+- This was hiding 2 more problems, which only showed after fixing the first one:
+
+**Defect in the code:** 
+- Score and lives were not passed into the next level, so every win reset them to the defaults (`assert 0 == 50`)
+- Fixed by passing in the current score and lives:
+
+        self.start_level(level, score, lives)
+
+**Mistake in the test:** 
+- The level 5 to level 6 test `test_winning_level_5_goes_to_level_6_with_level_1_layout` compared a `Maze` object with a list, and used `LEVELS[1][0]` (level 2) instead of `LEVELS[0][0]` (level 1)
+- Fixed by comparing `manager.game.maze.layout` with `LEVELS[0][0]`
+
+`test_using_advance_while_playing_changes_nothing` passed, but did not prove much, as it checked for level 1, 0 score and 3 lives, which is also what a full reset gives. Changed to use different values, so an accidental reset would now fail the test
+
+**Lesson Learnt:** 1 error can hide others, so fix 1 at a time and run the tests again after each fix
+
+---
 
 ---
 
