@@ -15,7 +15,7 @@ LOSE =      'lose'
 
 class Game:
 
-    def __init__(self, layout, start, ghost_starts=()): # Defaults To No Ghosts
+    def __init__(self, layout, start, ghost_starts=(), score=0, lives=STARTING_LIVES): # Ghosts Defaults To No Ghosts
         self.maze = Maze(layout)
         self.player = Player(start[0], start[1], self.maze)
         self.pellets = Pellets(self.maze, start)
@@ -23,8 +23,8 @@ class Game:
 
         for x, y in ghost_starts: self.ghosts.append(Ghost(x, y, self.maze))
         self.invincible = 0 # Ghost Steps Until Player Can Be Hit Again
-        self.score = 0
-        self.lives = STARTING_LIVES
+        self.score = score
+        self.lives = lives
         self.state = PLAYING
 
     def move(self, direction):

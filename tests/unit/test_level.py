@@ -1,4 +1,5 @@
-from pacman.logic.level import LEVEL_1, LEVEL_1_START, LEVEL_1_GHOST_STARTS
+import pytest
+from pacman.logic.level import LEVELS
 from pacman.logic.maze import Maze
 from pacman.logic.pellets import Pellets
 from pacman.logic.player import DIRECTIONS
@@ -20,10 +21,11 @@ def reachable_tiles(maze, start): # Helper Function, Loops Through Maze Layout T
 
     return reached
 
-def test_every_pellet_is_reachable():
-    maze = Maze(LEVEL_1)
-    pellets = Pellets(maze, LEVEL_1_START)
-    unreachable = pellets.positions - reachable_tiles(maze, LEVEL_1_START)
+@pytest.mark.parametrize('layout, start, _', LEVELS)
+def test_every_pellet_is_reachable(layout, start, _):
+    maze = Maze(layout)
+    pellets = Pellets(maze, start)
+    unreachable = pellets.positions - reachable_tiles(maze, start)
     assert unreachable == set() # Empty Set
 
 def test_unreachable_pellets_are_detected():
@@ -34,14 +36,20 @@ def test_unreachable_pellets_are_detected():
     assert unreachable != set() # Not An Empty Set
     assert unreachable == {(3, 3), (4, 2)} # Pellets That Cannot Be Reached
 
-def test_start_tile_is_not_wall():
-    maze = Maze(LEVEL_1)
-    assert maze.is_wall(LEVEL_1_START[0], LEVEL_1_START[1]) is False
+@pytest.mark.parametrize('layout, start, _', LEVELS)
+def test_start_tile_is_not_wall(layout, start, _):
+    maze = Maze(layout)
+    assert maze.is_wall(start[0], start[1]) is False
 
-def test_ghosts_start_on_path_away_from_player():
-    maze = Maze(LEVEL_1)
+@pytest.mark.parametrize('layout, start, ghost_starts', LEVELS)
+def test_ghosts_start_on_path_away_from_player(layout, start, ghost_starts):
+    maze = Maze(layout)
 
-    for x, y in (LEVEL_1_GHOST_STARTS):
+    for x, y in ghost_starts:
         assert not maze.is_wall(x, y) # Starts On A Path
-        assert (x, y) != LEVEL_1_START # Does not Start On The Player
-        
+        assert (x, y) != start # Does not Start On The Player
+
+@pytest.mark.parametrize('layout, _start, _ghost_starts', LEVELS)
+def test_maze_sizes_are_11x11_only(layout, _start, _ghost_starts):
+    maze = Maze(layout)
+    assert maze.width == 11 and maze.height == 11

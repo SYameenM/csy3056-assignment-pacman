@@ -45,24 +45,28 @@ def draw_ghosts(surface, ghosts, progress):
         x, y = slide(ghost.old, (ghost.x, ghost.y), progress)
         pygame.draw.circle(surface, RED, (x, y), 16)
 
-def draw_game(surface, game, old, progress, ghost_progress=1):
+def draw_game(surface, game, old, progress, ghost_progress=1, level=1):
     surface.fill(BLACK)
     draw_maze(surface, game.maze)
     draw_pellets(surface, game.pellets)
     draw_player(surface, game, old, progress)
     draw_ghosts(surface, game.ghosts, ghost_progress)
-    draw_hud(surface, game)
+    draw_hud(surface, game, level)
 
 def draw_text(surface, text, centre):
     image = FONT.render(text, True, WHITE) 
     surface.blit(image, image.get_rect(center=centre)) # Centers Text
 
-def draw_hud(surface, game):
+def draw_hud(surface, game, level=1):
     width, height = window_size(game.maze)
     y = height - HUD_HEIGHT // 2 # Center Of HUD_HEIGHT
 
     draw_text(surface, f'Score: {game.score}', (80, y))
     draw_text(surface, f'Lives: {game.lives}', (width - 80, y))
 
-    if game.state == WIN: draw_text(surface, 'YOU WIN!', (width // 2, y))
-    if game.state == LOSE: draw_text(surface, 'GAME OVER', (width // 2, y))
+    draw_text(surface, hud_message(game, level), (width // 2, y))
+
+def hud_message(game, level):
+    if game.state == WIN: return 'YOU WIN!'
+    elif game.state == LOSE: return 'GAME OVER'
+    else: return f'Level: {level}'

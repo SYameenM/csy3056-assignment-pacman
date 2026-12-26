@@ -1,8 +1,8 @@
 import pytest
 import pygame
-from pacman.logic.game import Game
+from pacman.logic.game import Game, WIN, LOSE
 from pacman.logic.level import LEVEL_1, LEVEL_1_START
-from pacman.ui.renderer import BLUE, YELLOW, WHITE, BLACK, RED, DARK_YELLOW, draw_game, tile_centre, window_size
+from pacman.ui.renderer import BLUE, YELLOW, WHITE, BLACK, RED, DARK_YELLOW, draw_game, tile_centre, window_size, hud_message
 from tests.layouts import SMALL_LAYOUT
 
 @pytest.mark.parametrize('location, expected', [
@@ -50,3 +50,16 @@ def test_player_colour_after_being_hit():
     surface = pygame.Surface(window_size(game.maze))
     draw_game(surface, game, LEVEL_1_START, 1, 1)
     assert surface.get_at(tile_centre(2, 1)) == pygame.Color(DARK_YELLOW)
+
+def test_level_is_shown_while_playing():
+    game = Game(SMALL_LAYOUT, (1, 1))
+    assert hud_message(game, 3) == 'Level: 3'
+
+@pytest.mark.parametrize('state, expected', [
+    (WIN, 'YOU WIN!'),
+    (LOSE, 'GAME OVER'),
+])
+def test_result_is_shown_when_level_ends(state, expected):
+    game = Game(SMALL_LAYOUT, (1, 1))
+    game.state = state
+    assert hud_message(game, 1) == expected
