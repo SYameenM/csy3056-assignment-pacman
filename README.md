@@ -12,6 +12,7 @@ File Structure:
         ├── pacman/
         │   ├── logic/              # Game Rules, Pure Python, No Pygame (The Tested Component)
         │   │   ├── game.py         # Ties Everything Together: Score, Lives, Win / Lose
+        │   │   ├── ghost.py        # Ghost Generation And Movement
         │   │   ├── level.py        # Maze Layouts And Start Positions
         │   │   ├── maze.py         # Walls And Maze Validation
         │   │   ├── pellets.py      # Pellet Positions And Points
@@ -21,7 +22,8 @@ File Structure:
         │   └── controller.py       # Key Presses And Game Loop, Run This To Play
         ├── tests/
         │   ├── unit/               # One Component At A Time
-        │   └── integration/        # Components Working Together
+        │   ├── integration/        # Components Working Together
+        │   └── layouts.py          # Test Layouts
         ├── scripts/
         │   ├── build_release.py    # Packages The Release ZIP
         │   └── verify_release.py   # Checks The ZIP Before It Is Archived
@@ -51,7 +53,7 @@ In Windows PowerShell (in the project folder):
 
 **Controls:** Hold the arrow keys to move, release to stop
 
-**Goal:** Eat every pellet to win
+**Goal:** Eat every pellet to win, avoid ghosts to not lose
 
 ---
 
