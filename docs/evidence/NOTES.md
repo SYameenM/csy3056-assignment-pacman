@@ -622,6 +622,31 @@ Fixed code:
 
 ---
 
+## 147: Local Pygame Test Crash In `renderer.py`:
+
+- Adding the invincibility colour to `draw_player()` caused this error:
+
+        AttributeError: 'Player' object has no attribute 'invincible'
+
+- This was confusing, as the line in `draw_player()` said `game.invincible`, not `player.invincible`
+- The cause was not in `draw_player()`, but in `draw_game()`, where it gets called:
+
+        def draw_player(surface, game, old, progress): <-- Changed to take game
+        draw_player(surface, game.player, old, progress) <-- Still passed in player
+
+- Python matches these values by position, not by name, so the player was passed in and then called `game` inside the function
+- Fix:
+
+        draw_player(surface, game, old, progress)
+
+- Lesson: when changing what a function takes in, also check every place that calls it
+
+---
+
+
+
+---
+
 
 
 
