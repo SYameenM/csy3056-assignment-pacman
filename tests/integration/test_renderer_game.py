@@ -2,7 +2,8 @@ import pytest
 import pygame
 from pacman.logic.game import Game
 from pacman.logic.level import LEVEL_1, LEVEL_1_START
-from pacman.ui.renderer import BLUE, YELLOW, WHITE, BLACK, draw_game, tile_centre, window_size
+from pacman.ui.renderer import BLUE, YELLOW, WHITE, BLACK, RED, DARK_YELLOW, draw_game, tile_centre, window_size
+from tests.layouts import SMALL_LAYOUT
 
 @pytest.mark.parametrize('location, expected', [
     ((0, 0), BLUE), # Wall
@@ -29,3 +30,23 @@ def test_player_between_2_tiles():
     surface = pygame.Surface(window_size(game.maze))
     draw_game(surface, game, LEVEL_1_START, 0.5)
     assert surface.get_at((80, 60)) == pygame.Color(YELLOW) # Halfway Between (60, 60) - (100, 60)
+
+def test_ghost_is_drawn_on_its_tile():
+    game = Game(LEVEL_1, LEVEL_1_START, [(5, 5)])
+    surface = pygame.Surface(window_size(game.maze))
+    draw_game(surface, game, LEVEL_1_START, 1)
+    assert surface.get_at(tile_centre(5, 5)) == pygame.Color(RED)
+
+def test_ghost_between_2_tiles():
+    game = Game(SMALL_LAYOUT, (1, 1), [(3, 1)])
+    game.move_ghosts()
+    surface = pygame.Surface(window_size(game.maze))
+    draw_game(surface, game, LEVEL_1_START, 0, 0.5)
+    assert surface.get_at((120, 60)) == pygame.Color(RED) # Halfway Between (100, 60) - (140, 60)
+
+def test_player_colour_after_being_hit():
+    game = Game(SMALL_LAYOUT, (2, 1), [(3, 1)])
+    for _ in range(2): game.move_ghosts() # First Move Hits Player, Second Move Goes Off The Player So They Are Visible
+    surface = pygame.Surface(window_size(game.maze))
+    draw_game(surface, game, LEVEL_1_START, 1, 1)
+    assert surface.get_at(tile_centre(2, 1)) == pygame.Color(DARK_YELLOW)
