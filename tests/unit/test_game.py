@@ -32,6 +32,18 @@ def test_player_walks_into_ghost_loses_1_life():
     game.move('right')
     assert game.lives == STARTING_LIVES - 1
 
+def test_different_score_and_lives_work_as_intended():
+    game = Game(SMALL_LAYOUT, (1, 1), score=50, lives=5)
+
+    assert game.score == 50
+    assert game.lives == 5
+
+    game.lose_life()
+    game.move('right')
+
+    assert game.score == 50 + 1 * PELLET_POINTS
+    assert game.lives == 4
+
 # Boundary Test
 
 def test_losing_last_life_ends_game():
