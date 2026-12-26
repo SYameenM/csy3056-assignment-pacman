@@ -6,9 +6,7 @@ logger = logging.getLogger(__name__)
 
 class LevelManager:
 
-    def __init__(self):
-        # self.game = Game(LEVELS[0][0], LEVELS[0][1], LEVELS[0][2])
-        self.start_level(1)
+    def __init__(self): self.start_level(1)
 
     def start_level(self, number, score=0, lives=STARTING_LIVES):
         layout, start, ghost_starts = LEVELS[(number - 1) % len(LEVELS)] # Loops Back To First Layout After The Last
@@ -19,5 +17,7 @@ class LevelManager:
     def advance(self): # Call When Enter Key Is Pressed
         if self.game.state == WIN:
             level = self.level + 1
-            self.game = self.start_level(level)
+            score = self.game.score
+            lives = self.game.lives
+            self.start_level(level, score, lives)
         elif self.game.state == LOSE: self.start_level(1)
