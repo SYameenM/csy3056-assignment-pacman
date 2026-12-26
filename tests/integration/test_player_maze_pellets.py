@@ -1,16 +1,7 @@
-import pytest
 from pacman.logic.maze import Maze
 from pacman.logic.player import Player
 from pacman.logic.pellets import Pellets, PELLET_POINTS
-
-VALID_LAYOUT = [ # Test Layout
-    '#######',
-    '#.#...#',
-    '#.#.#.#',
-    '#.....#',
-    '#.....#',
-    '#######'
-]
+from tests.layouts import VALID_LAYOUT
 
 def test_player_eats_pellets_adds_score():
     maze = Maze(VALID_LAYOUT)

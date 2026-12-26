@@ -594,6 +594,58 @@ Fixed code:
 
 ---
 
+## 144: Jenkins Build 69 Fail:
+- Build 69 failed due to Docker Desktop not being open, so the docker stage could not be carried out, similar to built 43 fail in *115 - 119: `feature/pellets` Build Fails*
+
+---
+
+## 146: Local Unit Test Fails On `test_game.py`:
+- Adding ghost functionality in `game.py` and adding tests in `test_game.py` caused errors:
+
+        AttributeError: 'tuple' object has no attribute 'move'
+        AttributeError: 'tuple' object has no attribute 'x'
+
+- The cause of this came from initialising all the ghosts in `Game` class, as 1 line caused 6 failures:
+
+        def __init__(self, layout, start, ghost_starts=()):
+            ...
+
+            for x, y in ghost_starts: self.ghosts.append((x, y)) <-- (x, y) is the issue
+            ...
+- This was identified as a tuple, when it should have created `Ghost` objects with the start location (in `x` and `y`), along with the maze it is tied with
+- Fix:
+
+            for x, y in ghost_starts: self.ghosts.append(Ghost(x, y, self.maze))
+
+- A test fail was also present for `test_invincibility_stops_second_hit_until_it_runs_out` and `test_2_ghosts_on_player_loses_1_life`, as the layout given for them would have caused the tests to pass / fail for the wrong reasons
+- This was fixed by switching to an impossible maze layout where the player and ghosts are stuck in the same tile
+
+---
+
+## 147: Local Pygame Test Crash In `renderer.py`:
+
+- Adding the invincibility colour to `draw_player()` caused this error:
+
+        AttributeError: 'Player' object has no attribute 'invincible'
+
+- This was confusing, as the line in `draw_player()` said `game.invincible`, not `player.invincible`
+- The cause was not in `draw_player()`, but in `draw_game()`, where it gets called:
+
+        def draw_player(surface, game, old, progress): <-- Changed to take game
+        draw_player(surface, game.player, old, progress) <-- Still passed in player
+
+- Python matches these values by position, not by name, so the player was passed in and then called `game` inside the function
+- Fix:
+
+        draw_player(surface, game, old, progress)
+
+- Lesson: when changing what a function takes in, also check every place that calls it
+
+---
+
+
+
+---
 
 
 

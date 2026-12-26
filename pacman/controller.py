@@ -1,11 +1,12 @@
 import logging
 import pygame
-from pacman.logic.game import Game
-from pacman.logic.level import LEVEL_1, LEVEL_1_START
+from pacman.logic.game import Game, PLAYING
+from pacman.logic.level import LEVEL_1, LEVEL_1_START, LEVEL_1_GHOST_STARTS
 from pacman.logic.player import DIRECTIONS
 from pacman.ui.renderer import draw_game, window_size
 
 MOVE_DELAY = 5 # Frames Between Each Move, Lower = Faster
+GHOST_DELAY = 15 # Frames Per Ghost Step, Lower = Faster (Also Changes How Long INVINCIBILITY_STEPS Lasts)
 FPS = 60
 
 KEYS = {
@@ -34,12 +35,13 @@ def main():
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s %(message)s')
     pygame.init()
 
-    game = Game(LEVEL_1, LEVEL_1_START)
+    game = Game(LEVEL_1, LEVEL_1_START, LEVEL_1_GHOST_STARTS)
     screen = pygame.display.set_mode(window_size(game.maze))
     pygame.display.set_caption('Pac-Man')
     clock = pygame.time.Clock()
     held = [] # Held Key Inputs
     frames = 0
+    ghost_frames = 0
     old = LEVEL_1_START # Old Player Position
 
     running = True
@@ -59,8 +61,15 @@ def main():
                 old = (game.player.x, game.player.y)
                 game.move(direction)
 
+        ghost_frames += 1
+        if ghost_frames >= GHOST_DELAY and game.state == PLAYING:
+            ghost_frames = 0
+            game.move_ghosts()
+
+
         progress = min(frames / MOVE_DELAY, 1) # 0 = Old Tile, 1 = New Tile
-        draw_game(screen, game, old, progress)
+        ghost_progress = min(ghost_frames / GHOST_DELAY, 1)
+        draw_game(screen, game, old, progress, ghost_progress)
         pygame.display.flip() # Display What Was Just Drawn On Screen
         clock.tick(FPS) # 60 Frames Per Second
 

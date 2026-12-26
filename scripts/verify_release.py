@@ -18,6 +18,7 @@ required = { # List Of Required Files Needed In All Archived ZIPs
 
     'pacman-release/pacman/logic/__init__.py',
     'pacman-release/pacman/logic/game.py',
+    'pacman-release/pacman/logic/ghost.py',
     'pacman-release/pacman/logic/level.py',
     'pacman-release/pacman/logic/maze.py',
     'pacman-release/pacman/logic/pellets.py',
