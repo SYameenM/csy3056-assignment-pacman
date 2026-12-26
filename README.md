@@ -53,7 +53,7 @@ In Windows PowerShell (in the project folder):
 
 **Controls:**
 - Hold the arrow keys to move, release to stop
-- Enter / Return advances level when game ends
+- Enter / Return advances level after a win, resets from level 1 after a loss
 - Backspace closes the game
 
 **Goal:** Eat every pellet to win, avoid ghosts to not lose
